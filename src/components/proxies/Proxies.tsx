@@ -9,7 +9,6 @@ import {
   useDelayMapping,
   useProxiesPage,
   useProxiesQuery,
-  useTestAllLatency,
   useUpdateProviderItems,
   useVisibleGroupNames,
   useVisibleProviders,
@@ -68,11 +67,25 @@ export default function Proxies({ collapsibleIsOpen, apiConfig, appConfig }: Pro
     collapsibleIsOpen,
   });
 
-  const [testAll, isTestingLatency] = useTestAllLatency(apiConfig, appConfig);
   const [updateAllProviders, isUpdatingProviders] = useUpdateProviderItems(
     apiConfig,
     providerNames,
   );
+
+  // 名称行数和卡片最小宽度写成根节点上的 CSS 变量：节点卡片也会出现在
+  // 走 portal 的 Popover 里（dialer-proxy 变体），挂在 .page 上够不着。
+  // 用 layout effect：在浏览器第一次排版前写好，否则写入会让刚排完的上万个节点整页重排
+  const { proxyNameLines, proxyCardMinWidth } = appConfig;
+  React.useLayoutEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--proxy-name-lines', String(proxyNameLines));
+    if (proxyCardMinWidth > 0) root.setProperty('--proxy-card-min-w', `${proxyCardMinWidth}px`);
+    else root.removeProperty('--proxy-card-min-w');
+    return () => {
+      root.removeProperty('--proxy-name-lines');
+      root.removeProperty('--proxy-card-min-w');
+    };
+  }, [proxyNameLines, proxyCardMinWidth]);
 
   const containerClassName = cx(s0.groupsContainer, {
     [s0.doubleColumn]: appConfig.proxiesLayout === 'double',
@@ -140,8 +153,6 @@ export default function Proxies({ collapsibleIsOpen, apiConfig, appConfig }: Pro
         closeSettings={closeSettings}
         onToggleCollapseAll={toggleCollapseAll}
         allCollapsed={allCollapsed}
-        onTestAll={testAll}
-        isTestingLatency={isTestingLatency}
         onUpdateAllProviders={updateAllProviders}
         isUpdatingProviders={isUpdatingProviders}
       />

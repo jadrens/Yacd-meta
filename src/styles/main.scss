@@ -3,9 +3,16 @@
 @import '@fontsource/roboto-mono/latin-400.css';
 @import 'modern-normalize/modern-normalize.css';
 
+// 只为 Windows 补国旗：别的系统自带国旗 emoji。原版 Twemoji 1.4MB，这里是只含国旗的子集
+// （pyftsubset 裁出区域指示符 + 旗帜 tag 序列，约 80KB）。unicode-range 限定它只接管国旗，
+// 页面里没有国旗字符时根本不会下载
 @font-face {
   font-family: '_Twemoji Mozilla';
-  src: url('../../assets/Twemoji_Mozilla.ttf') format('truetype');
+  src: url('../assets/TwemojiFlags.woff2') format('woff2');
+  font-display: swap;
+  unicode-range:
+    U+1F1E6-1F1FF, U+1F3F4, U+E0020-E007F, U+1F3F3, U+1F3C1, U+1F6A9, U+1F38C, U+200D, U+FE0F,
+    U+2620, U+26A7;
 }
 
 .relative {
@@ -139,6 +146,8 @@ body {
   --color-accent-soft-bg: rgba(59, 130, 246, 0.2);
   --color-accent-soft-fg: #93c5fd;
   --color-node-active-bg: rgba(59, 130, 246, 0.14);
+  // 节点 hover 外圈：和选中的蓝区分开
+  --color-node-hover: #a78bfa;
   --color-hover-soft: rgba(255, 255, 255, 0.06);
   --color-track: #111827;
   --shadow-popover: 0 12px 32px -8px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
@@ -207,6 +216,7 @@ body {
   --color-accent-soft-bg: #e0edff;
   --color-accent-soft-fg: #2563eb;
   --color-node-active-bg: #eff6ff;
+  --color-node-hover: #8b5cf6;
   --color-hover-soft: rgba(15, 23, 42, 0.05);
   --color-track: #eef2f6;
   --shadow-popover: 0 12px 32px -8px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(15, 23, 42, 0.08);

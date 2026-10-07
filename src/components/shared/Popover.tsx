@@ -22,6 +22,8 @@ type Props = {
   /** 面板与触发器的对齐边 */
   align?: 'left' | 'right';
   label?: string;
+  /** 锚点外壳的额外 class，比如让触发器撑满网格格子 */
+  anchorClassName?: string;
 };
 
 /**
@@ -32,7 +34,15 @@ type Props = {
  * 成为 fixed 定位的包含块，所以 fixed 也救不了。挂到 body 上再按触发器的位置
  * 算坐标，顺便把面板夹在视口内，窄屏下就不会溢出到屏幕外。
  */
-export function Popover({ isOpen, onClose, trigger, children, align = 'right', label }: Props) {
+export function Popover({
+  isOpen,
+  onClose,
+  trigger,
+  children,
+  align = 'right',
+  label,
+  anchorClassName,
+}: Props) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<Position | null>(null);
@@ -97,7 +107,7 @@ export function Popover({ isOpen, onClose, trigger, children, align = 'right', l
   }, [isOpen, onClose, updatePosition]);
 
   return (
-    <div className={s.anchor} ref={anchorRef}>
+    <div className={cx(s.anchor, anchorClassName)} ref={anchorRef}>
       {trigger}
       {isOpen
         ? createPortal(

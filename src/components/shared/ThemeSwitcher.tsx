@@ -1,8 +1,8 @@
 import { domAnimation, LazyMotion, m } from 'framer-motion';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Tooltip } from '~/components/shared/Tooltip';
+import { t } from '~/misc/i18n';
 import { getTheme, switchTheme } from '~/store/app';
 import { connect } from '~/store/StateProvider';
 import { DispatchFn, State } from '~/store/types';
@@ -10,8 +10,6 @@ import { DispatchFn, State } from '~/store/types';
 import s from './ThemeSwitcher.module.scss';
 
 export function ThemeSwitcherImpl({ theme, dispatch }: { theme: string; dispatch: DispatchFn }) {
-  const { t } = useTranslation();
-
   const themeIcon = React.useMemo(() => {
     switch (theme) {
       case 'dark':

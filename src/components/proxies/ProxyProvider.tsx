@@ -1,9 +1,9 @@
 import { formatDistance } from 'date-fns';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import Collapsible from '~/components/shared/Collapsible';
 import { RotateIcon } from '~/components/shared/RotateIcon';
+import { t } from '~/misc/i18n';
 import {
   useFilterAwareCollapse,
   useFilteredAndSorted,
@@ -17,8 +17,8 @@ import { useStoreActions } from '~/store/StateProvider';
 import { DelayMapping, ProxiesMapping, SubscriptionInfo } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
-import { ProxyCard, ProxyCardAction, ProxyCardHeader, ProxyCardStatusRow } from './ProxyCard';
-import { ProxyList, ProxyListSummaryView } from './ProxyList';
+import { ProxyCard, ProxyCardAction, ProxyCardHeader } from './ProxyCard';
+import { ProxyList } from './ProxyList';
 import s from './ProxyProvider.module.scss';
 
 const { memo, useCallback } = React;
@@ -51,7 +51,6 @@ export const ProxyProvider = memo(function ProxyProvider({
   apiConfig,
   appConfig,
 }: Props) {
-  const { t } = useTranslation();
   // 提供商名本身命中搜索时，旗下节点原样展示，不再逐个过滤
   const filterSegments = useFilterSegments();
   const nameMatched = matchesFilter(name, filterSegments);
@@ -60,7 +59,6 @@ export const ProxyProvider = memo(function ProxyProvider({
     delay,
     appConfig.hideUnavailableProxies,
     appConfig.proxySortBy,
-    undefined,
     nameMatched,
   );
 
@@ -141,13 +139,6 @@ export const ProxyProvider = memo(function ProxyProvider({
         {expire ? <span>{t('expire_at', { date: expire })}</span> : null}
         {timeAgo ? <span>{t('updated_ago', { time: timeAgo })}</span> : null}
       </div>
-
-      <ProxyCardStatusRow
-        itemCount={proxies.length}
-        allItems={all}
-        delay={delay}
-        renderDots={() => <ProxyListSummaryView {...listProps} />}
-      />
 
       <Collapsible isOpen={effectiveIsOpen}>
         <ProxyList {...listProps} />

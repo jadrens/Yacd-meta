@@ -1,74 +1,16 @@
-import i18next from 'i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
-import HttpBackend from 'i18next-http-backend';
-import { initReactI18next } from 'react-i18next';
+import { data as en } from '~/i18n/en';
 
-const allLocales = {
-  zh_cn: import('~/i18n/zh-cn'),
-  zh_tw: import('~/i18n/zh-tw'),
-  en: import('~/i18n/en'),
-  vi: import('~/i18n/vi'),
-  ru: import('~/i18n/ru'),
-};
+const dict: Record<string, string> = en;
 
-type BackendRequestCallback = (err: null, result: { status: number; data: any }) => void;
-
-i18next
-  .use(HttpBackend)
-  .use(initReactI18next)
-  .use(LanguageDetector)
-  .init({
-    debug: import.meta.env.DEV,
-    // resources,
-    backend: {
-      loadPath: '/__{{lng}}/{{ns}}.json',
-      request: function (
-        _options: any,
-        url: string,
-        _payload: any,
-        callback: BackendRequestCallback,
-      ) {
-        let p: PromiseLike<{ data: any }>;
-
-        switch (url) {
-          case '/__zh/translation.json':
-          case '/__zh-CN/translation.json':
-            p = allLocales.zh_cn;
-            break;
-          case '/__zh-TW/translation.json':
-            p = allLocales.zh_tw;
-            break;
-          case '/__en/translation.json':
-            p = allLocales.en;
-            break;
-          case '/__vi/translation.json':
-            p = allLocales.vi;
-            break;
-          case '/__ru/translation.json':
-            p = allLocales.ru;
-            break;
-          default:
-            p = allLocales.zh_cn;
-            break;
-        }
-
-        if (p) {
-          p.then((mod) => {
-            callback(null, { status: 200, data: mod.data });
-          });
-        }
-      },
-    },
-    supportedLngs: ['zh-CN', 'zh-TW', 'en', 'vi', 'ru'],
-    load: 'currentOnly',
-    fallbackLng: 'en',
-    interpolation: {
-      escapeValue: false,
-    },
-  });
-
-if (import.meta.env.DEV) {
-  window.i18n = i18next;
+/**
+ * 只有英文：查表 + 替换 {{name}} 占位符。原先的 i18next 每个组件都要 useTranslation()，
+ * 代理页上千张节点卡片各建一次包装，这里是普通函数，组件直接 import 用。
+ * 词条缺失时原样返回 key，和 i18next 的行为一致。
+ */
+export function t(key: string, vars?: Record<string, unknown>): string {
+  const text = dict[key] ?? key;
+  if (!vars) return text;
+  return text.replace(/{{\s*(\w+)\s*}}/g, (match, name: string) =>
+    name in vars ? String(vars[name]) : match,
+  );
 }
-
-export default i18next;

@@ -8,7 +8,7 @@ type TouchData = {
   trace: TouchPoint[];
 };
 
-const tags = ['/', '/proxies', '/rules', '/connections', '/configs', '/logs'];
+const tags = ['/', '/proxies', '/connections', '/configs', '/logs'];
 const touchData: TouchData = { touching: false, trace: [] };
 
 export function registerAppBootstrap(rootEl: HTMLElement | null) {

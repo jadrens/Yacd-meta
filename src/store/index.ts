@@ -1,7 +1,6 @@
 import {
   initialState as app,
   removeClashAPIConfig,
-  selectChartStyleIndex,
   selectClashAPIConfig,
   updateAppConfig,
   updateCollapsibleIsOpen,
@@ -17,7 +16,6 @@ export const initialState = {
 };
 
 export const actions = {
-  selectChartStyleIndex,
   updateAppConfig,
 
   app: {

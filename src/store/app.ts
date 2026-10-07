@@ -12,11 +12,9 @@ export const getClashAPIConfig = (s: State) => {
 export const getSelectedClashAPIConfigIndex = (s: State) => s.app.selectedClashAPIConfigIndex;
 export const getClashAPIConfigs = (s: State) => s.app.clashAPIConfigs;
 export const getTheme = (s: State) => s.app.theme;
-export const getSelectedChartStyleIndex = (s: State) => s.app.selectedChartStyleIndex;
 export const getLatencyTestUrl = (s: State) => s.app.latencyTestUrl;
 export const getLatencyTestTimeout = (s: State) => s.app.latencyTestTimeout;
 export const getLatencyTestExpectedStatus = (s: State) => s.app.latencyTestExpectedStatus;
-export const getPreferBackendLatencyTestUrl = (s: State) => s.app.preferBackendLatencyTestUrl;
 export const getProviderHealthcheckTimeout = (s: State) => s.app.providerHealthcheckTimeout;
 export const getCollapsibleIsOpen = (s: State) => s.app.collapsibleIsOpen;
 export const getProxySortBy = (s: State) => s.app.proxySortBy;
@@ -25,6 +23,8 @@ export const getAutoCloseOldConns = (s: State) => s.app.autoCloseOldConns;
 export const getLogStreamingPaused = (s: State) => s.app.logStreamingPaused;
 export const getProxiesLayout = (s: State) => s.app.proxiesLayout;
 export const getProxyGroupByProvider = (s: State) => s.app.proxyGroupByProvider;
+export const getProxyNameLines = (s: State) => s.app.proxyNameLines;
+export const getProxyCardMinWidth = (s: State) => s.app.proxyCardMinWidth;
 
 const saveStateDebounced = debounce(saveState, 600);
 
@@ -165,16 +165,6 @@ export function switchTheme(nextTheme = 'auto') {
   };
 }
 
-export function selectChartStyleIndex(selectedChartStyleIndex: number | string) {
-  return (dispatch: DispatchFn, getState: GetStateFn) => {
-    dispatch('appSelectChartStyleIndex', (s) => {
-      s.app.selectedChartStyleIndex = Number(selectedChartStyleIndex);
-    });
-    // side effect
-    saveState(getState().app);
-  };
-}
-
 export function updateAppConfig<K extends keyof StateApp>(name: K, value: StateApp[K]) {
   return (dispatch: DispatchFn, getState: GetStateFn) => {
     dispatch('appUpdateAppConfig', (s) => {
@@ -221,9 +211,7 @@ const defaultState: StateApp = {
   latencyTestUrl: DEFAULT_LATENCY_TEST_URL,
   latencyTestTimeout: 5000,
   latencyTestExpectedStatus: '',
-  preferBackendLatencyTestUrl: true,
   providerHealthcheckTimeout: PROVIDER_HEALTHCHECK_TIMEOUT,
-  selectedChartStyleIndex: 0,
   theme: 'auto',
 
   // type { [string]: boolean }
@@ -235,6 +223,8 @@ const defaultState: StateApp = {
   logStreamingPaused: false,
   proxiesLayout: 'double',
   proxyGroupByProvider: false,
+  proxyNameLines: 1,
+  proxyCardMinWidth: 0,
 };
 
 function parseConfigQueryString() {

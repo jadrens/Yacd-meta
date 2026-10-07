@@ -15,15 +15,14 @@
     width: 100%;
     min-width: 0;
     background: var(--color-background);
-    // 移动端是顶部悬浮胶囊布局，底色不透明，竖线和毛玻璃都没有意义
+    // 移动端是底部悬浮胶囊布局（拇指够得着），底色不透明，竖线和毛玻璃都没有意义
     backdrop-filter: none;
     border-right: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    // 不用 fixed：.app 在窄屏是纵向 flex，把导航排到最后就自然占住底部，
+    // 内容区只拿剩下的高度，不必再给它补一截 padding 躲导航
+    order: 1;
     z-index: 100;
-    padding: max(8px, env(safe-area-inset-top)) 16px 8px;
+    padding: 8px 16px max(8px, env(safe-area-inset-bottom));
   }
 }
 
@@ -60,9 +59,10 @@
     background: var(--color-bg-sidebar);
     border-radius: 20px;
     padding: 6px 8px;
+    // 胶囊在底部，阴影朝上投，才像浮在内容之上
     box-shadow:
-      0 4px 24px rgba(0, 0, 0, 0.12),
-      0 1px 4px rgba(0, 0, 0, 0.08);
+      0 -4px 24px rgba(0, 0, 0, 0.12),
+      0 -1px 4px rgba(0, 0, 0, 0.08);
     border: 1px solid var(--color-separator);
   }
 }
@@ -109,8 +109,8 @@
 
   svg {
     color: var(--color-icon);
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     flex-shrink: 0;
     transition: transform 0.18s ease;
 

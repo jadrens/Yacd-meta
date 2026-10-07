@@ -9,23 +9,21 @@ import styles from '../App.module.scss';
 import BackendPage from '../pages/BackendPage';
 import ConfigPage from '../pages/ConfigPage';
 import ConnectionsPage from '../pages/ConnectionsPage';
-import HomePage from '../pages/HomePage';
 import LogsPage from '../pages/LogsPage';
 import ProxiesPage from '../pages/ProxiesPage';
-import RulesPage from '../pages/RulesPage';
 import StyleGuidePage from '../pages/StyleGuidePage';
 
 import APIDiscoveryContainer from './APIDiscoveryContainer';
 
 const routes = [
   { path: '/', element: <Navigate to="/proxies" replace /> },
-  { path: '/home', element: <HomePage /> },
   { path: '/connections', element: <ConnectionsPage /> },
   { path: '/configs', element: <ConfigPage /> },
   { path: '/logs', element: <LogsPage /> },
   { path: '/proxies', element: <ProxiesPage /> },
-  { path: '/rules', element: <RulesPage /> },
   import.meta.env.DEV ? { path: '/style', element: <StyleGuidePage /> } : false,
+  // 已删掉的页面（如 /rules）的旧书签回到代理页，不留白屏
+  { path: '*', element: <Navigate to="/proxies" replace /> },
 ].filter(Boolean) as RouteObject[];
 
 function DashboardRouter() {

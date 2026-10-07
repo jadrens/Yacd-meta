@@ -8,8 +8,6 @@ import {
 
 export const PROXY_SORT_OPTIONS = [
   ['Natural', 'order_natural'],
-  ['LatencyAsc', 'order_latency_asc'],
-  ['LatencyDesc', 'order_latency_desc'],
   ['NameAsc', 'order_name_asc'],
   ['NameDesc', 'order_name_desc'],
 ] as const;
@@ -35,10 +33,9 @@ export function matchesFilter(name: string, segments: string[]): boolean {
  * 排序设置在 UI 上拆成「维度 + 方向」两层：分段控件选维度，
  * 再次点击同一维度切换升/降序。store 里仍然只存原来那 5 个值。
  */
-export type ProxySortKey = 'Natural' | 'Latency' | 'Name';
+export type ProxySortKey = 'Natural' | 'Name';
 
 export function getProxySortKey(proxySortBy: string): ProxySortKey {
-  if (proxySortBy.startsWith('Latency')) return 'Latency';
   if (proxySortBy.startsWith('Name')) return 'Name';
   return 'Natural';
 }
@@ -87,6 +84,8 @@ export function splitItemsByLayout<T>(items: T[], layout: string) {
   return [left, right];
 }
 
+const historyLatencyCache = new WeakMap<ProxyItem, { number: number }>();
+
 export function getProxyLatency(
   proxies: ProxiesMapping,
   delay: DelayMapping,
@@ -108,7 +107,13 @@ export function getProxyLatency(
 
   const delayFromHistory = proxy?.history?.[proxy.history.length - 1]?.delay;
   if (typeof delayFromHistory === 'number' && delayFromHistory > 0) {
-    return { number: delayFromHistory };
+    // 按节点对象缓存，否则每次渲染都是新对象，节点卡片的 memo 永远不命中
+    let cached = historyLatencyCache.get(proxy);
+    if (!cached) {
+      cached = { number: delayFromHistory };
+      historyLatencyCache.set(proxy, cached);
+    }
+    return cached;
   }
 
   return latency;
@@ -156,6 +161,38 @@ export function retrieveGroupNamesFrom(proxies: ProxiesMapping): [string[], stri
       .map(([, name]) => name);
   }
   return [groupNames, proxyNames];
+}
+
+/** 一个基础节点，连同经 dialer-proxy 中转出来的变体（如 foo_vhk、foo_vjp） */
+export type DialerGroupedEntry = { name: string; variants: string[] };
+
+/**
+ * 把「基础节点名 + _后缀、且配了 dialer-proxy」的节点并到它的基础节点下面。
+ * 只有基础节点也在同一份列表里时才合并，否则（比如被搜索或隐藏不可用过滤掉了）
+ * 变体照常单独出现。顺序跟着基础节点走。
+ */
+export function groupDialerVariants(
+  names: string[],
+  proxies: ProxiesMapping,
+): DialerGroupedEntry[] {
+  const present = new Set(names);
+  const baseOf = new Map<string, string>();
+  for (const name of names) {
+    if (!proxies[name]?.['dialer-proxy']) continue;
+    const cut = name.lastIndexOf('_');
+    if (cut <= 0) continue;
+    const base = name.slice(0, cut);
+    if (present.has(base) && !proxies[base]?.['dialer-proxy']) baseOf.set(name, base);
+  }
+  if (baseOf.size === 0) return names.map((name) => ({ name, variants: [] }));
+
+  const entries = new Map<string, DialerGroupedEntry>();
+  for (const name of names) {
+    if (baseOf.has(name)) continue;
+    entries.set(name, { name, variants: [] });
+  }
+  for (const [variant, base] of baseOf) entries.get(base)!.variants.push(variant);
+  return Array.from(entries.values());
 }
 
 /** provider 的 proxies 从对象数组摊成名字数组，节点本身并进全局 mapping 并记下出处 */
@@ -241,9 +278,13 @@ export type ProxiesAppConfig = {
   latencyTestUrl: string;
   latencyTestTimeout: number;
   latencyTestExpectedStatus: string;
-  preferBackendLatencyTestUrl: boolean;
   providerHealthcheckTimeout: number;
+  proxyNameLines: number;
+  proxyCardMinWidth: number;
 };
+
+/** 节点卡片最小宽度的可选档位（px），0 = 自动 */
+export const PROXY_CARD_MIN_WIDTH_PRESETS = [0, 120, 150, 180, 220];
 
 /** 带超时跑一段异步逻辑，signal 交给调用方传给 fetch */
 export async function withTimeout(ms: number, fn: (signal: AbortSignal) => Promise<void>) {
@@ -254,22 +295,6 @@ export async function withTimeout(ms: number, fn: (signal: AbortSignal) => Promi
   } finally {
     clearTimeout(timer);
   }
-}
-
-/**
- * 后端给这个组配的测速地址：优先 testUrl，退回 extra 的第一个键（extra 按测速地址分组）。
- * 面板设置里勾了「优先用后端的测速地址」才走这条，否则用面板自己的地址。
- */
-export function resolveGroupTestUrl(
-  group: ProxyItem | undefined,
-  appConfig: Pick<ProxiesAppConfig, 'latencyTestUrl' | 'preferBackendLatencyTestUrl'>,
-): string {
-  if (appConfig.preferBackendLatencyTestUrl && group) {
-    if (group.testUrl) return group.testUrl;
-    const keys = group.extra ? Object.keys(group.extra) : [];
-    if (keys.length > 0) return keys[0];
-  }
-  return appConfig.latencyTestUrl;
 }
 
 /** 从 groupName 选中的节点一路往下走，得到完整的代理链 */

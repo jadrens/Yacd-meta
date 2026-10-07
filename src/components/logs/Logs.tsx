@@ -1,8 +1,8 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { ArrowDown } from '~/components/shared/FeatherIcons';
+import { t } from '~/misc/i18n';
 import { useFilteredLogs, useLogsPage } from '~/modules/logs/hooks';
 import { LOG_TYPES } from '~/modules/logs/utils';
 import { updateConfigs } from '~/store/configs';
@@ -35,7 +35,6 @@ type Props = {
 };
 
 export default function Logs({ dispatch, logLevel, apiConfig, logStreamingPaused }: Props) {
-  const { t } = useTranslation();
   const actions = useStoreActions();
   const logs = useAtomValue(logsForDisplayAtom);
   const { toggleIsRefreshPaused, scrollRef, isAtBottom, scrollToBottom, onScroll } = useLogsPage({

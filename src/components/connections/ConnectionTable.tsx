@@ -1,9 +1,9 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 import { RowComponentProps, List as VirtualList } from 'react-window';
 
 import { ArrowDown, ArrowUp, ChevronDown, Sliders, X } from '~/components/shared/FeatherIcons';
+import { t } from '~/misc/i18n';
 import prettyBytes from '~/misc/pretty-bytes';
 import { useElementWidth } from '~/modules/connections/hooks';
 import {
@@ -293,7 +293,6 @@ export default function ConnectionTable({
   fullChain,
   onCloseConn,
 }: Props) {
-  const { t, i18n } = useTranslation();
   // 只存 id，每次渲染从实时 data 里取最新对象，弹窗里的流量/时长才能实时更新
   const [detailId, setDetailId] = React.useState<string | null>(null);
   const [isMobile, setIsMobile] = React.useState(false);
@@ -308,7 +307,7 @@ export default function ConnectionTable({
     return () => mql.removeEventListener('change', listener);
   }, []);
 
-  const locale = getDateFnsLocale(i18n.language);
+  const locale = getDateFnsLocale();
 
   const { widths, tableWidth } = React.useMemo(
     () => computeWidths(columns, containerWidth),

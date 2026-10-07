@@ -12,7 +12,8 @@
   @media (max-width: 768px) {
     right: 10px;
     left: 10px;
-    bottom: 10px;
+    // 让出底部导航栏（约 64px）和 iOS 底部安全区
+    bottom: calc(74px + env(safe-area-inset-bottom));
     align-items: stretch;
   }
 }

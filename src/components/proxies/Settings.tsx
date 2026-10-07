@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
 import Switch from '~/components/shared/SwitchThemed';
+import { t } from '~/misc/i18n';
 import {
   getProxySortDirection,
   getProxySortKey,
@@ -10,6 +10,7 @@ import {
   LATENCY_TIMEOUT_PRESETS,
   nextProxySortBy,
   ProxiesAppConfig,
+  PROXY_CARD_MIN_WIDTH_PRESETS,
   ProxySortKey,
   withCurrentTimeout,
 } from '~/modules/proxies/utils';
@@ -79,7 +80,6 @@ export default function Settings({ appConfig }: Props) {
   const {
     app: { updateAppConfig },
   } = useStoreActions();
-  const { t } = useTranslation();
 
   const handleLatencyUrlChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => updateAppConfig('latencyTestUrl', e.target.value),
@@ -106,7 +106,7 @@ export default function Settings({ appConfig }: Props) {
         value: ms,
         label: t('secs', { n: Math.round(ms / 100) / 10 }),
       })),
-    [t],
+    [],
   );
 
   const latencyTimeoutOptions = useMemo(
@@ -126,10 +126,22 @@ export default function Settings({ appConfig }: Props) {
       key === sortKey && key !== 'Natural' ? `${text}${arrow}` : text;
     return [
       { value: 'Natural' as const, label: t('sort_natural'), title: t('order_natural') },
-      { value: 'Latency' as const, label: withArrow('Latency', t('sort_latency')) },
       { value: 'Name' as const, label: withArrow('Name', t('sort_name')) },
     ];
-  }, [sortKey, sortDirection, t]);
+  }, [sortKey, sortDirection]);
+
+  const nameLinesOptions = useMemo(
+    () => [1, 2].map((n) => ({ value: n, label: t('n_lines', { n }) })),
+    [],
+  );
+  const cardMinWidthOptions = useMemo(
+    () =>
+      PROXY_CARD_MIN_WIDTH_PRESETS.map((px) => ({
+        value: px,
+        label: px === 0 ? t('auto_width') : String(px),
+      })),
+    [],
+  );
 
   const handleSortChange = useCallback(
     (key: ProxySortKey) =>
@@ -178,14 +190,6 @@ export default function Settings({ appConfig }: Props) {
         />
       </StackedRow>
 
-      <Row label={t('prefer_backend_test_url')}>
-        <Switch
-          name="preferBackendLatencyTestUrl"
-          checked={appConfig.preferBackendLatencyTestUrl}
-          onChange={(v: boolean) => updateAppConfig('preferBackendLatencyTestUrl', v)}
-        />
-      </Row>
-
       <hr className={s.divider} />
       <p className={s.sectionTitle}>{t('settings_display')}</p>
 
@@ -195,6 +199,24 @@ export default function Settings({ appConfig }: Props) {
           value={sortKey}
           onChange={handleSortChange}
           label={t('sort_in_grp')}
+        />
+      </StackedRow>
+
+      <StackedRow label={t('proxy_name_lines')}>
+        <SegmentedControl
+          options={nameLinesOptions}
+          value={appConfig.proxyNameLines}
+          onChange={(v) => updateAppConfig('proxyNameLines', v)}
+          label={t('proxy_name_lines')}
+        />
+      </StackedRow>
+
+      <StackedRow label={t('proxy_card_min_width')}>
+        <SegmentedControl
+          options={cardMinWidthOptions}
+          value={appConfig.proxyCardMinWidth}
+          onChange={(v) => updateAppConfig('proxyCardMinWidth', v)}
+          label={t('proxy_card_min_width')}
         />
       </StackedRow>
 

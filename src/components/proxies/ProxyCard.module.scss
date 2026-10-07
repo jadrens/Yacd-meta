@@ -154,15 +154,13 @@
   transform: rotate(180deg);
 }
 
-/* ---------- 状态行（当前节点 + 圆点） ---------- */
+/* ---------- 状态行（当前节点） ---------- */
 
 .statusRow {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: 8px;
-  // 至少要能放下 hover 放大后的圆点（12px × 1.5）
-  min-height: 22px;
 }
 
 .nowName {
@@ -185,50 +183,152 @@
   border-radius: 50%;
 }
 
-/* 圆点插槽靠右（左侧没有当前节点时改为靠左），宽度由 flex 决定而不是内容，
-   测量它来决定圆点还是进度条。
-   flex-basis 必须是 0：用 auto 时宽度取决于里面放的是圆点还是进度条，而放哪个又取决于宽度，
-   当前节点名很长时两者会逐帧来回切换（#123）。min-width 保证长节点名下进度条仍然可见。 */
-.dotsSlot {
-  flex: 1 1 0;
-  min-width: 48px;
-  // 撑满状态行高度、右侧留出 padding，这样 hover 放大的圆点不会被 overflow 裁掉；
-  // padding 不影响测量（用的是 content box 宽度）
-  align-self: stretch;
-  padding-right: 3px;
-  margin-right: -3px;
-  overflow: hidden;
+/* ---------- 组内搜索 ---------- */
+
+.groupSearch {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+  // focus 时浏览器把输入框滚进视野，别让它停在 sticky 顶栏底下
+  scroll-margin-top: 140px;
 }
 
-.dotsSlotStart {
-  justify-content: flex-start;
-  padding-right: 0;
-  margin-right: 0;
-  padding-left: 3px;
-  margin-left: -3px;
+.groupSearchIcon {
+  position: absolute;
+  left: 11px;
+  color: var(--color-text-secondary);
+  pointer-events: none;
 }
 
-.availBar {
-  width: 100%;
-  max-width: 220px;
-  display: flex;
-  align-items: center;
-}
-
-.availBarTrack {
+.groupSearchInput {
   flex: 1;
-  height: 5px;
-  border-radius: 3px;
-  background: var(--color-track);
-  overflow: hidden;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px 0 32px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 9px;
+  background: var(--color-input-bg);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  outline: none;
+  scroll-margin-top: 140px;
+
+  &::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.7;
+  }
+
+  &:focus {
+    border-color: var(--color-focus-blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  }
 }
 
-.availBarFill {
-  height: 100%;
-  border-radius: 3px;
-  background: #67c23a;
-  transition: width 0.4s ease;
+.groupSearchCount {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+}
+
+.groupSearchClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover-soft);
+    color: var(--color-text);
+  }
+}
+
+.groupSearchEmpty {
+  margin: 14px 0 4px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+/* ---------- 标题滚出屏幕后的快捷条 ---------- */
+
+.floatAnchor {
+  position: sticky;
+  bottom: 14px;
+  height: 0;
+  z-index: 5;
+  transition: height 0.18s ease;
+}
+
+/* 快捷条出现时在卡片底部垫出一条空位：滚到组末尾时快捷条落在这里，不压住最后一排节点 */
+.floatAnchorReserve {
+  height: 52px;
+}
+
+.floatBar {
+  position: absolute;
+  left: -4px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: min(320px, calc(100% + 8px));
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 12px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-popover);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.floatBarShown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.floatName {
+  min-width: 0;
+  margin-right: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-highlight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.floatBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-hover-soft);
+    color: var(--color-focus-blue);
+  }
 }

@@ -1,5 +1,5 @@
 import { formatDistance, Locale } from 'date-fns';
-import { enUS, zhCN, zhTW } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale';
 
 import { ConnectionItem } from '~/api/connections';
 import { FormattedConn } from '~/store/connections';
@@ -129,6 +129,8 @@ export type ConnectionSettings = {
   /** 匹配规则 / 代理链的正则，命中的连接不显示 */
   hideRegex: string;
   hideEnabled: boolean;
+  /** 隐藏 mihomo 自己发起的内部连接（type 为 Inner，如 dialer-proxy 的前置一跳） */
+  hideInner: boolean;
   /** 代理链显示每一跳而非只显示末端节点 */
   fullChain: boolean;
 };
@@ -136,6 +138,7 @@ export type ConnectionSettings = {
 export const CONNECTION_SETTINGS_DEFAULT: ConnectionSettings = {
   hideRegex: 'DIRECT|dns-out',
   hideEnabled: false,
+  hideInner: false,
   fullChain: false,
 };
 
@@ -216,6 +219,11 @@ export function buildHideRegExp(settings: ConnectionSettings): RegExp | null {
   } catch {
     return null;
   }
+}
+
+/** type 列格式化成了「Inner(tcp)」这样，按前缀认 */
+export function isInnerConn(conn: FormattedConn): boolean {
+  return conn.type.startsWith('Inner(');
 }
 
 export function filterConns(
@@ -300,9 +308,8 @@ export function getNameFromSource(
   return sourceName;
 }
 
-export function getDateFnsLocale(language: string): Locale {
-  if (language === 'zh-CN') return zhCN;
-  if (language === 'zh-TW') return zhTW;
+/** 面板只有英文，日期也固定用英文 */
+export function getDateFnsLocale(): Locale {
   return enUS;
 }
 

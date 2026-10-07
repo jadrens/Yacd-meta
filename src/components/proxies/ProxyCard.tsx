@@ -1,16 +1,12 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { ChevronDown, Zap } from '~/components/shared/FeatherIcons';
-import { DelayMapping } from '~/store/types';
+import { t } from '~/misc/i18n';
 
 import s from './ProxyCard.module.scss';
 
-const { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } = React;
-
-// 折叠态圆点的排布节奏：圆点 12px + 间距 5px
-const DOT_PITCH = 17;
+const { useCallback } = React;
 
 export function getLatencyColor(number: number | undefined, httpsTest: boolean): string {
   if (!number || number === 0) return '#909399';
@@ -19,13 +15,6 @@ export function getLatencyColor(number: number | undefined, httpsTest: boolean):
   if (number < good) return '#67c23a';
   if (number < normal) return '#d4b75c';
   return '#e67f3c';
-}
-
-function countAvailableProxies(names: string[], delay: DelayMapping): number {
-  return names.filter((name) => {
-    const d = delay[name];
-    return d && typeof d.number === 'number' && d.number > 0;
-  }).length;
 }
 
 /** 代理组 / 提供商卡片的外壳 */
@@ -45,6 +34,7 @@ export function ProxyCardHeader({
   onTest,
   isTesting,
   extraActions,
+  headerRef,
 }: {
   name: string;
   type: string;
@@ -56,8 +46,8 @@ export function ProxyCardHeader({
   onTest?: () => void;
   isTesting?: boolean;
   extraActions?: React.ReactNode;
+  headerRef?: React.Ref<HTMLDivElement>;
 }) {
-  const { t } = useTranslation();
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -70,6 +60,7 @@ export function ProxyCardHeader({
 
   return (
     <div
+      ref={headerRef}
       className={s.cardHeader}
       onClick={toggle}
       onKeyDown={handleKeyDown}
@@ -136,79 +127,21 @@ export function ProxyCardAction({
   );
 }
 
-const AvailabilityBar = memo(function AvailabilityBar({
-  all,
-  delay,
-}: {
-  all: string[];
-  delay: DelayMapping;
-}) {
-  const total = all.length;
-  const available = useMemo(() => countAvailableProxies(all, delay), [all, delay]);
-  const pct = total > 0 ? Math.round((available / total) * 100) : 0;
-
-  return (
-    <div className={s.availBar} title={`${available}/${total}`}>
-      <div className={s.availBarTrack}>
-        <div className={s.availBarFill} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-});
-
-/**
- * 状态行：左侧当前节点，右侧节点圆点（没有当前节点时圆点靠左）。圆点插槽的宽度由 flex 决定而不是内容，
- * 所以可以直接测量它来判断一行放不放得下——放不下就退化成可用率进度条。
- */
-export function ProxyCardStatusRow({
+/** 状态行：当前选中的节点（链） */
+export function ProxyCardNowRow({
   nowName,
   nowColor,
-  itemCount,
-  allItems,
-  delay,
-  renderDots,
 }: {
   nowName?: string | null;
   nowColor?: string;
-  /** 参与圆点渲染的节点数（过滤后） */
-  itemCount: number;
-  /** 计算可用率用的完整节点列表 */
-  allItems: string[];
-  delay: DelayMapping;
-  renderDots: () => React.ReactNode;
 }) {
-  const dotsSlotRef = useRef<HTMLDivElement>(null);
-  // null = not measured yet; a measured 0 must not fall back to "fits everything"
-  const [slotWidth, setSlotWidth] = useState<number | null>(null);
-
-  useLayoutEffect(() => {
-    const el = dotsSlotRef.current;
-    if (!el) return;
-    // sync read before first paint to avoid flash — content box, to match
-    // the ResizeObserver's contentRect below (the slot has horizontal padding)
-    const cs = getComputedStyle(el);
-    setSlotWidth(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-    const ro = new ResizeObserver((entries) => {
-      setSlotWidth(entries[0].contentRect.width);
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const dotsPerRow = slotWidth === null ? Infinity : Math.floor(slotWidth / DOT_PITCH);
-  const showBar = itemCount > dotsPerRow;
-
+  if (!nowName) return null;
   return (
     <div className={s.statusRow}>
-      {nowName ? (
-        <span className={s.nowName} title={nowName}>
-          <i className={s.nowDot} style={{ background: nowColor }} aria-hidden />
-          {nowName}
-        </span>
-      ) : null}
-      <div className={cx(s.dotsSlot, { [s.dotsSlotStart]: !nowName })} ref={dotsSlotRef}>
-        {showBar ? <AvailabilityBar all={allItems} delay={delay} /> : renderDots()}
-      </div>
+      <span className={s.nowName} title={nowName}>
+        <i className={s.nowDot} style={{ background: nowColor }} aria-hidden />
+        {nowName}
+      </span>
     </div>
   );
 }

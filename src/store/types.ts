@@ -9,12 +9,8 @@ export type StateApp = {
   latencyTestTimeout: number;
   // expected HTTP status for the delay test (e.g. '200/204' or '200-299'); '' = don't send
   latencyTestExpectedStatus: string;
-  // when true, group latency tests use the group's backend-configured testUrl,
-  // falling back to latencyTestUrl; single-proxy/provider tests always use latencyTestUrl
-  preferBackendLatencyTestUrl: boolean;
   // client-side timeout (ms) for a proxy-provider health check; see PROVIDER_HEALTHCHECK_TIMEOUT
   providerHealthcheckTimeout: number;
-  selectedChartStyleIndex: number;
   theme: string;
 
   collapsibleIsOpen: Record<string, boolean>;
@@ -24,6 +20,10 @@ export type StateApp = {
   logStreamingPaused: boolean;
   proxiesLayout: string;
   proxyGroupByProvider: boolean;
+  // 节点卡片上名称最多占几行（1 或 2）
+  proxyNameLines: number;
+  // 节点卡片最小宽度（px），0 = 自动（桌面 180、窄屏 140）
+  proxyCardMinWidth: number;
 };
 
 export type ClashTunConfig = {
@@ -77,6 +77,8 @@ export type ProxyItem = {
   all?: string[];
   now?: string;
   hidden?: boolean;
+  // mihomo 给每个出站都带这个字段，没配 dialer-proxy 时是空串
+  'dialer-proxy'?: string;
   // group-only fields (Selector/URLTest/Fallback/LoadBalance) from GET /proxies
   // set by URLTest/Fallback groups to the manually-fixed member name; cleared by the
   // backend when the group is latency-tested via /group/{name}/delay

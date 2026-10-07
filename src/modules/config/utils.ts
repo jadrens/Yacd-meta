@@ -6,8 +6,6 @@ export type PortField = {
   label: string;
 };
 
-export const CONFIG_CHART_STYLE_PROPS = [{ id: 0 }, { id: 1 }, { id: 2 }, { id: 3 }];
-
 export const LOG_LEVEL_OPTIONS: SelectOption[] = [
   ['debug', 'Debug'],
   ['info', 'Info'],
@@ -22,14 +20,6 @@ export const PORT_FIELDS: PortField[] = [
   { key: 'mixed-port', label: 'Mixed Port' },
   { key: 'redir-port', label: 'Redir Port' },
   { key: 'mitm-port', label: 'MITM Port' },
-];
-
-export const LANGUAGE_OPTIONS: SelectOption[] = [
-  ['zh-cn', '简体中文'],
-  ['zh-tw', '繁體中文'],
-  ['en', 'English'],
-  ['vi', 'Vietnamese'],
-  ['ru', 'Русский'],
 ];
 
 export const MODE_OPTIONS: SelectOption[] = [

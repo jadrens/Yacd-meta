@@ -27,6 +27,7 @@ import {
   getInitialSettings,
   getInitialSourceMap,
   getNameFromSource,
+  isInnerConn,
   saveColumns,
   saveSettings,
   saveSourceMap,
@@ -216,29 +217,39 @@ export function useConnectionFilters({
   const [filterKeyword, setFilterKeyword] = useState('');
   const [filterSourceIpStr, setFilterSourceIpStr] = useState(ALL_SOURCE_IP);
 
+  // 内部连接先整个剔掉，来源 IP 下拉里也就不会多出一项空来源
+  const visibleConns = useMemo(
+    () => (settings.hideInner ? conns.filter((c) => !isInnerConn(c)) : conns),
+    [conns, settings.hideInner],
+  );
+  const visibleClosedConns = useMemo(
+    () => (settings.hideInner ? closedConns.filter((c) => !isInnerConn(c)) : closedConns),
+    [closedConns, settings.hideInner],
+  );
+
   // conns changes identity every second, but the set of source IPs rarely
   // does — keep the previous array when the contents are unchanged so the
   // connIpSet memo below (and the Select consuming it) doesn't churn
   const sortedIpsRef = useRef<string[]>([]);
   const sourceIps = useMemo(() => {
-    const next = Array.from(new Set(conns.map((x) => x.sourceIP))).sort();
+    const next = Array.from(new Set(visibleConns.map((x) => x.sourceIP))).sort();
     const prev = sortedIpsRef.current;
     if (prev.length === next.length && prev.every((ip, i) => ip === next[i])) {
       return prev;
     }
     sortedIpsRef.current = next;
     return next;
-  }, [conns]);
+  }, [visibleConns]);
 
   const hideRegExp = useMemo(() => buildHideRegExp(settings), [settings]);
 
   const filteredConns = useMemo(
-    () => filterConns(conns, filterKeyword, filterSourceIpStr, hideRegExp),
-    [conns, filterKeyword, filterSourceIpStr, hideRegExp],
+    () => filterConns(visibleConns, filterKeyword, filterSourceIpStr, hideRegExp),
+    [visibleConns, filterKeyword, filterSourceIpStr, hideRegExp],
   );
   const filteredClosedConns = useMemo(
-    () => filterConns(closedConns, filterKeyword, filterSourceIpStr, hideRegExp),
-    [closedConns, filterKeyword, filterSourceIpStr, hideRegExp],
+    () => filterConns(visibleClosedConns, filterKeyword, filterSourceIpStr, hideRegExp),
+    [visibleClosedConns, filterKeyword, filterSourceIpStr, hideRegExp],
   );
 
   const connIpSet = useMemo(() => {

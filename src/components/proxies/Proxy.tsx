@@ -1,6 +1,7 @@
 import cx from 'clsx';
 import * as React from 'react';
 
+import { t } from '~/misc/i18n';
 import { keyCodes } from '~/misc/keycode';
 import { ProxyItem } from '~/store/types';
 
@@ -8,6 +9,70 @@ import s0 from './Proxy.module.scss';
 import { ProxyLatency } from './ProxyLatency';
 
 const { memo, useMemo } = React;
+
+const LONG_PRESS_MS = 500;
+
+/**
+ * 长按 / 右键触发 onLongPress（用来测速），返回要挂到元素上的事件和包装过的 onClick。
+ * 鼠标左键按住和触屏长按都自己计时：iOS Safari 不会发 contextmenu，
+ * Android 长按会在计时触发前后再补一个 contextmenu 和 click，靠 longPressed 吞掉，
+ * 鼠标按住松开后也会补一个 click，同样吞掉，不然测完速还顺手选中 / 打开了菜单
+ */
+export function useLongPress(onLongPress: () => void, onClick?: () => void) {
+  const pressTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const longPressed = React.useRef(false);
+  // 每张卡片卸载都会走一次：没有挂着的计时器就别调 clearTimeout，搜索时一次卸上千张
+  const cancelPress = React.useCallback(() => {
+    if (pressTimer.current === undefined) return;
+    clearTimeout(pressTimer.current);
+    pressTimer.current = undefined;
+  }, []);
+  React.useEffect(() => cancelPress, [cancelPress]);
+
+  const fire = React.useCallback(() => {
+    cancelPress();
+    if (longPressed.current) return;
+    longPressed.current = true;
+    navigator.vibrate?.(10);
+    onLongPress();
+  }, [cancelPress, onLongPress]);
+
+  const onPointerDown = React.useCallback(
+    (e: React.PointerEvent) => {
+      longPressed.current = false;
+      // 鼠标只认左键，右键交给 contextmenu
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      cancelPress();
+      pressTimer.current = setTimeout(fire, LONG_PRESS_MS);
+    },
+    [cancelPress, fire],
+  );
+
+  const onContextMenu = React.useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      fire();
+    },
+    [fire],
+  );
+
+  const handleClick = React.useCallback(() => {
+    if (longPressed.current) {
+      longPressed.current = false;
+      return;
+    }
+    onClick?.();
+  }, [onClick]);
+
+  return {
+    onClick: handleClick,
+    onContextMenu,
+    onPointerDown,
+    onPointerUp: cancelPress,
+    onPointerCancel: cancelPress,
+    onPointerLeave: cancelPress,
+  };
+}
 
 const colorMap = {
   // green
@@ -56,68 +121,12 @@ type ProxyBaseProps = {
 
 type ProxyProps = ProxyBaseProps & {
   onTestLatency: (name: string, providerName?: string) => void;
+  /** dialer-proxy 变体：经由哪个 dialer 出去，以及它的基础节点名（名字里淡化这段） */
+  dialerProxy?: string;
+  baseName?: string;
 };
 
-export const ProxySmall = memo(function ProxySmall({
-  now,
-  name,
-  proxy,
-  latency,
-  httpsLatencyTest,
-  isSelectable,
-  onClick,
-}: ProxyBaseProps) {
-  const delay = latency?.failed ? undefined : proxy.history[proxy.history.length - 1]?.delay;
-  const latencyNumber = latency?.number ?? delay;
-  const color = useMemo(
-    () => getLabelColor({ number: latencyNumber }, httpsLatencyTest),
-    [latencyNumber, httpsLatencyTest],
-  );
-
-  const title = useMemo(() => {
-    let ret = name;
-    if (latency && typeof latency.number === 'number') {
-      ret += ' ' + latency.number + ' ms';
-    }
-    return ret;
-  }, [name, latency]);
-
-  const doSelect = React.useCallback(() => {
-    isSelectable && onClick && onClick(name);
-  }, [name, onClick, isSelectable]);
-
-  const handleKeyDown = React.useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.keyCode === keyCodes.Enter) {
-        doSelect();
-      }
-    },
-    [doSelect],
-  );
-
-  // 当前选中的节点画成空心圆：用单个元素的 inset 阴影描边，
-  // 避免再叠一个绝对定位的内圆——两个盒子各自取整会让圆心看起来偏掉
-  const dotStyle = now
-    ? { background: 'var(--color-card)', boxShadow: `inset 0 0 0 3px ${color}` }
-    : { background: color };
-
-  return (
-    // role 是条件表达式，oxlint 静态分析不出来
-    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div
-      title={title}
-      className={cx(s0.proxySmall, {
-        [s0.selectable]: isSelectable,
-      })}
-      style={dotStyle}
-      onClick={doSelect}
-      onKeyDown={handleKeyDown}
-      role={isSelectable ? 'menuitem' : ''}
-    />
-  );
-});
-
-function formatProxyType(t: string) {
+export function formatProxyType(t: string) {
   if (t === 'Shadowsocks') return 'SS';
   return t;
 }
@@ -154,6 +163,8 @@ export const Proxy = memo(function Proxy({
   isSelectable,
   onClick,
   onTestLatency,
+  dialerProxy,
+  baseName,
 }: ProxyProps) {
   const delay = latency?.failed ? undefined : proxy.history[proxy.history.length - 1]?.delay;
   const latencyNumber =
@@ -195,6 +206,9 @@ export const Proxy = memo(function Proxy({
     onTestLatency(name, proxy.providerName);
   }, [onTestLatency, isTestingLatency, name, proxy.providerName]);
 
+  // 右键 / 长按整张卡片即测速
+  const pressHandlers = useLongPress(runLatencyTest, doSelect);
+
   const udpLabel = formatUdpType(proxy.udp, proxy.xudp);
 
   return (
@@ -203,22 +217,36 @@ export const Proxy = memo(function Proxy({
     <div
       tabIndex={0}
       className={className}
-      onClick={doSelect}
+      {...pressHandlers}
       onKeyDown={handleKeyDown}
       role={isSelectable ? 'menuitem' : ''}
+      aria-current={now || undefined}
     >
       <div className={s0.topRow}>
         <span className={s0.proxyName} title={name}>
-          {name}
+          {baseName && name.startsWith(baseName) ? (
+            <>
+              <span className={s0.dimmed}>{baseName}</span>
+              {name.slice(baseName.length)}
+            </>
+          ) : (
+            name
+          )}
         </span>
         {udpLabel ? <span className={s0.udpBadge}>{udpLabel}</span> : null}
       </div>
 
       <div className={s0.bottomRow}>
-        <span className={s0.proxyType}>
-          {formatProxyType(proxy.type)}
-          {proxy.tfo ? <TfoIcon /> : null}
-        </span>
+        {dialerProxy ? (
+          <span className={s0.proxyType} title={t('dialer_via', { name: dialerProxy })}>
+            → {dialerProxy}
+          </span>
+        ) : (
+          <span className={s0.proxyType}>
+            {formatProxyType(proxy.type)}
+            {proxy.tfo ? <TfoIcon /> : null}
+          </span>
+        )}
 
         <ProxyLatency
           number={hasLatencyNumber ? latencyNumber : undefined}

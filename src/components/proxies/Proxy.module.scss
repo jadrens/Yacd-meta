@@ -12,7 +12,14 @@
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease,
-    box-shadow 0.15s ease;
+    box-shadow 0.15s ease,
+    outline-color 0.15s ease;
+  // 长按用来测速，别让 iOS 弹出文字选择 / 放大镜
+  -webkit-touch-callout: none;
+  user-select: none;
+  // hover 用 outline 画外圈，不碰 border / 背景，这样叠在选中态上两种颜色都看得见
+  outline: 2px solid transparent;
+  outline-offset: 1px;
 
   &:focus-visible {
     outline: none;
@@ -33,8 +40,11 @@
   &.selectable {
     cursor: pointer;
 
-    &:hover {
-      border-color: var(--color-focus-blue);
+    // 选中是蓝，hover 是紫；hover 到已选中节点上时蓝底蓝边外面再套一圈紫
+    @media (hover: hover) {
+      &:hover {
+        outline-color: var(--color-node-hover);
+      }
     }
   }
 }
@@ -48,13 +58,28 @@
   min-width: 0;
 }
 
+// 同一行卡片等高时，类型 / 延迟那一行贴底，名字一行、两行的卡片底边才对得齐
+.bottomRow {
+  margin-top: auto;
+}
+
+// 名称折成两行时徽章贴第一行，而不是居中到两行中间；单行时徽章和一行字差不多高，看不出区别
+.topRow {
+  align-items: flex-start;
+}
+
 .proxyName {
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--color-text-highlight);
-  white-space: nowrap;
+  // 行数可在设置里调（--proxy-name-lines，见 Proxies.tsx），超出的末尾省略号。
+  // 节点名常是一长串没空格的字符，overflow-wrap: anywhere 才折得下来
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--proxy-name-lines, 1);
+  line-clamp: var(--proxy-name-lines, 1);
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -83,20 +108,87 @@
   min-width: 0;
 }
 
-/* ---------- 折叠态圆点 ---------- */
+.dimmed {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
 
-.proxySmall {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  flex-shrink: 0;
+/* ---------- dialer-proxy 菜单节点 ---------- */
 
-  &.selectable {
-    cursor: pointer;
-    transition: transform 0.1s ease-in-out;
+/* Popover 的锚点包一层，让菜单卡片撑满网格格子 */
+.menuAnchor {
+  // flex 而不是 block：网格把锚点拉到整行等高，还得再传给里面的卡片
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 
+  > .menu {
+    flex: 1;
+  }
+}
+
+.menu {
+  cursor: pointer;
+
+  @media (hover: hover) {
     &:hover {
-      transform: scale(1.5);
+      outline-color: var(--color-node-hover);
     }
   }
+}
+
+.menuBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 3px 2px 5px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 5px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1;
+
+  svg {
+    transition: transform 0.15s ease;
+  }
+}
+
+/* 菜单卡片上「选中的是哪个变体」的后缀标签 */
+.menuPick {
+  flex-shrink: 0;
+  // topRow 是 space-between，三个元素时它会落在中间；推到右边挨着 +N 徽章
+  margin-left: auto;
+  margin-right: -3px;
+  // 和名字挤在一行时，名字先让位；标签自己太长（很少见）才截断
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--color-focus-blue);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.menuOpen .menuBadge {
+  border-color: var(--color-focus-blue);
+  color: var(--color-focus-blue);
+
+  svg {
+    transform: rotate(180deg);
+  }
+}
+
+.menuPanel {
+  display: grid;
+  gap: 8px;
+  width: 220px;
+  // 同 ProxyList 的 .detail：给 hover 外圈留位置，免得被 Popover 的滚动区裁掉
+  padding: 3px;
 }

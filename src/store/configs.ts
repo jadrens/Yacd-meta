@@ -10,7 +10,6 @@ import {
 import { ClashAPIConfig } from '~/types';
 
 import * as configsAPI from '../api/configs';
-import * as trafficAPI from '../api/traffic';
 
 import { openModal } from './modals';
 
@@ -48,14 +47,7 @@ export function fetchConfigs(apiConfig: ClashAPIConfig) {
       s.configs.configs = payload;
     });
 
-    const haveFetchedConfig = getHaveFetched(getState());
-
-    if (haveFetchedConfig) {
-      // normally user will land on the "traffic chart" page first
-      // calling this here will let the data start streaming
-      // the traffic chart should already subscribed to the streaming
-      trafficAPI.fetchData(apiConfig);
-    } else {
+    if (!getHaveFetched(getState())) {
       dispatch(markHaveFetchedConfig());
     }
   };
@@ -99,52 +91,10 @@ export function updateConfigs(
   };
 }
 
-export function reloadConfigFile(apiConfig: ClashAPIConfig) {
-  return async (dispatch: DispatchFn) => {
-    configsAPI
-      .reloadConfigFile(apiConfig)
-      .then(
-        (res) => {
-          if (res.ok === false) {
-            console.log('Error reload config file', res.statusText);
-          }
-        },
-        (err) => {
-          console.log('Error reload config file', err);
-          throw err;
-        },
-      )
-      .then(() => {
-        dispatch(fetchConfigs(apiConfig));
-      });
-  };
-}
+export type ActionResult = { ok: boolean; message?: string };
 
-export function restartCore(apiConfig: ClashAPIConfig) {
-  return async (dispatch: DispatchFn) => {
-    configsAPI
-      .restartCore(apiConfig)
-      .then(
-        (res) => {
-          if (res.ok === false) {
-            console.log('Error restart core', res.statusText);
-          }
-        },
-        (err) => {
-          console.log('Error restart core', err);
-          throw err;
-        },
-      )
-      .then(() => {
-        dispatch(fetchConfigs(apiConfig));
-      });
-  };
-}
-
-export type UpgradeResult = { ok: boolean; message?: string };
-
-// 把 upgrade 类接口的响应收敛成 { ok, message }，交给调用方决定怎么提示
-async function toUpgradeResult(request: Promise<Response>, logLabel: string) {
+// 把管理类接口的响应收敛成 { ok, message }，交给调用方决定怎么提示
+async function toActionResult(request: Promise<Response>, logLabel: string) {
   let res: Response;
   try {
     res = await request;
@@ -160,58 +110,48 @@ async function toUpgradeResult(request: Promise<Response>, logLabel: string) {
   return { ok: true };
 }
 
+export function reloadConfigFile(apiConfig: ClashAPIConfig) {
+  return async (dispatch: DispatchFn): Promise<ActionResult> => {
+    const result = await toActionResult(
+      configsAPI.reloadConfigFile(apiConfig),
+      'Error reload config file',
+    );
+    if (result.ok) dispatch(fetchConfigs(apiConfig));
+    return result;
+  };
+}
+
+export function restartCore(apiConfig: ClashAPIConfig) {
+  // 内核回完响应才开始重启，这里不立刻拉配置，否则大概率打在重启窗口上
+  return async (): Promise<ActionResult> =>
+    toActionResult(configsAPI.restartCore(apiConfig), 'Error restart core');
+}
+
 export function upgradeCore(apiConfig: ClashAPIConfig, channel?: configsAPI.UpgradeChannel) {
   // 内核更新成功后会自行重启，这里不再立刻拉配置，否则大概率打在重启窗口上
-  return async (): Promise<UpgradeResult> =>
-    toUpgradeResult(configsAPI.upgradeCore(apiConfig, channel), 'Error upgrade core');
+  return async (): Promise<ActionResult> =>
+    toActionResult(configsAPI.upgradeCore(apiConfig, channel), 'Error upgrade core');
 }
 
 export function upgradeGeo(apiConfig: ClashAPIConfig) {
-  return async (dispatch: DispatchFn) => {
-    configsAPI
-      .upgradeGeo(apiConfig)
-      .then(
-        (res) => {
-          if (res.ok === false) {
-            console.log('Error upgrade geo', res.statusText);
-          }
-        },
-        (err) => {
-          console.log('Error upgrade geo', err);
-          throw err;
-        },
-      )
-      .then(() => {
-        dispatch(fetchConfigs(apiConfig));
-      });
+  // 内核更新完 GEO 会重新应用一遍配置，所以成功后回头拉 configs
+  return async (dispatch: DispatchFn): Promise<ActionResult> => {
+    const result = await toActionResult(configsAPI.upgradeGeo(apiConfig), 'Error upgrade geo');
+    if (result.ok) dispatch(fetchConfigs(apiConfig));
+    return result;
   };
 }
 
 export function upgradeUI(apiConfig: ClashAPIConfig) {
   // 只是把面板静态文件换掉，内核配置没变，不需要回头拉 configs
-  return async (): Promise<UpgradeResult> =>
-    toUpgradeResult(configsAPI.upgradeUI(apiConfig), 'Error upgrade ui');
+  return async (): Promise<ActionResult> =>
+    toActionResult(configsAPI.upgradeUI(apiConfig), 'Error upgrade ui');
 }
 
 export function flushFakeIPPool(apiConfig: ClashAPIConfig) {
-  return async (dispatch: DispatchFn) => {
-    configsAPI
-      .flushFakeIPPool(apiConfig)
-      .then(
-        (res) => {
-          if (res.ok === false) {
-            console.log('Error flush FakeIP pool', res.statusText);
-          }
-        },
-        (err) => {
-          console.log('Error flush FakeIP pool', err);
-          throw err;
-        },
-      )
-      .then(() => {
-        dispatch(fetchConfigs(apiConfig));
-      });
-  };
+  // 只清 fake-ip 映射，配置没变，不需要回头拉 configs
+  return async (): Promise<ActionResult> =>
+    toActionResult(configsAPI.flushFakeIPPool(apiConfig), 'Error flush FakeIP pool');
 }
 
 export const initialState: StateConfigs = {

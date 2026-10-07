@@ -1,12 +1,13 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { getProxyLatency } from '~/modules/proxies/utils';
-import { DelayMapping, ProxiesMapping } from '~/store/types';
+import { t } from '~/misc/i18n';
+import { getProxyLatency, groupDialerVariants } from '~/modules/proxies/utils';
+import { DelayMapping, ProxiesMapping, ProxyItem } from '~/store/types';
 
-import { Proxy, ProxySmall } from './Proxy';
+import { Proxy } from './Proxy';
 import s from './ProxyList.module.scss';
+import { ProxyMenu } from './ProxyMenu';
 
 type ProxyListProps = {
   all: string[];
@@ -17,11 +18,23 @@ type ProxyListProps = {
   now?: string;
   isSelectable?: boolean;
   itemOnTapCallback?: (x: string) => void;
-  show?: boolean;
 };
 
-export function ProxyList({
-  all,
+function proxyOrPlaceholder(proxies: ProxiesMapping, name: string): ProxyItem {
+  return (
+    proxies[name] || {
+      name,
+      type: 'Http' as const,
+      udp: false,
+      tfo: false,
+      history: [],
+    }
+  );
+}
+
+/** 详细列表的格子：dialer-proxy 变体收进基础节点，合成一个点开弹面板的菜单节点 */
+function ProxyEntries({
+  names,
   proxies,
   delay,
   httpsLatencyTest,
@@ -29,84 +42,58 @@ export function ProxyList({
   now,
   isSelectable,
   itemOnTapCallback,
-}: ProxyListProps) {
-  const proxyNames = all;
+}: Omit<ProxyListProps, 'all'> & { names: string[] }) {
+  const entries = React.useMemo(() => groupDialerVariants(names, proxies), [names, proxies]);
+  const getProxy = React.useCallback(
+    (name: string) => proxyOrPlaceholder(proxies, name),
+    [proxies],
+  );
 
+  return (
+    <>
+      {entries.map(({ name, variants }) =>
+        variants.length > 0 ? (
+          <ProxyMenu
+            key={name}
+            name={name}
+            variants={variants}
+            proxies={proxies}
+            delay={delay}
+            httpsLatencyTest={httpsLatencyTest}
+            onTestLatency={onTestLatency}
+            now={now}
+            isSelectable={isSelectable}
+            onClick={itemOnTapCallback}
+            getProxy={getProxy}
+          />
+        ) : (
+          <Proxy
+            proxy={getProxy(name)}
+            onTestLatency={onTestLatency}
+            latency={getProxyLatency(proxies, delay, name)}
+            httpsLatencyTest={httpsLatencyTest}
+            key={name}
+            onClick={itemOnTapCallback}
+            isSelectable={isSelectable}
+            name={name}
+            now={name === now}
+          />
+        ),
+      )}
+    </>
+  );
+}
+
+export function ProxyList({ all, ...rest }: ProxyListProps) {
   return (
     <div className={cx(s.list, s.detail)}>
-      {proxyNames.map((proxyName) => {
-        const proxy = proxies[proxyName] || {
-          name: proxyName,
-          type: 'Http' as const,
-          udp: false,
-          tfo: false,
-          history: [],
-        };
-        return (
-          <Proxy
-            proxy={proxy}
-            onTestLatency={onTestLatency}
-            latency={getProxyLatency(proxies, delay, proxyName)}
-            httpsLatencyTest={httpsLatencyTest}
-            key={proxyName}
-            onClick={itemOnTapCallback}
-            isSelectable={isSelectable}
-            name={proxyName}
-            now={proxyName === now}
-          />
-        );
-      })}
+      <ProxyEntries names={all} {...rest} />
     </div>
   );
 }
 
-export function ProxyListSummaryView({
-  all,
-  proxies,
-  delay,
-  httpsLatencyTest,
-  now,
-  isSelectable,
-  itemOnTapCallback,
-}: ProxyListProps) {
-  return (
-    <div className={cx(s.list, s.summary)}>
-      {all.map((proxyName) => {
-        const proxy = proxies[proxyName] || {
-          name: proxyName,
-          type: 'Http' as const,
-          udp: false,
-          tfo: false,
-          history: [],
-        };
-        return (
-          <ProxySmall
-            proxy={proxy}
-            latency={getProxyLatency(proxies, delay, proxyName)}
-            httpsLatencyTest={httpsLatencyTest}
-            key={proxyName}
-            onClick={itemOnTapCallback}
-            isSelectable={isSelectable}
-            name={proxyName}
-            now={proxyName === now}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-export function ProxyListGroupedByProvider({
-  all,
-  proxies,
-  delay,
-  httpsLatencyTest,
-  onTestLatency,
-  now,
-  isSelectable,
-  itemOnTapCallback,
-}: ProxyListProps) {
-  const { t } = useTranslation();
+export function ProxyListGroupedByProvider({ all, ...rest }: ProxyListProps) {
+  const { proxies } = rest;
   // Group proxy names by their providerName
   const groups: { label: string; names: string[] }[] = React.useMemo(() => {
     const map = new Map<string, string[]>();
@@ -129,28 +116,7 @@ export function ProxyListGroupedByProvider({
             </div>
           ) : null}
           <div className={cx(s.list, s.detail)}>
-            {names.map((proxyName) => {
-              const proxy = proxies[proxyName] || {
-                name: proxyName,
-                type: 'Http' as const,
-                udp: false,
-                tfo: false,
-                history: [],
-              };
-              return (
-                <Proxy
-                  proxy={proxy}
-                  onTestLatency={onTestLatency}
-                  latency={getProxyLatency(proxies, delay, proxyName)}
-                  httpsLatencyTest={httpsLatencyTest}
-                  key={proxyName}
-                  onClick={itemOnTapCallback}
-                  isSelectable={isSelectable}
-                  name={proxyName}
-                  now={proxyName === now}
-                />
-              );
-            })}
+            <ProxyEntries names={names} {...rest} />
           </div>
         </div>
       ))}

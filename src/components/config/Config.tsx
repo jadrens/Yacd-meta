@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import Button from '~/components/shared/Button';
 import {
@@ -14,19 +13,17 @@ import {
   Trash2,
 } from '~/components/shared/FeatherIcons';
 import Input from '~/components/shared/Input';
-import Select from '~/components/shared/Select';
-import { Selection2 } from '~/components/shared/Selection';
+import { SegmentedControl, SegmentedOption } from '~/components/shared/SegmentedControl';
 import Switch from '~/components/shared/SwitchThemed';
-import TrafficChartSample from '~/components/shared/TrafficChartSample';
+import { t } from '~/misc/i18n';
 import { useConfigPage } from '~/modules/config/hooks';
 import {
-  CONFIG_CHART_STYLE_PROPS,
   getBackendContent,
   getCoreVersionMeta,
-  LANGUAGE_OPTIONS,
   LOG_LEVEL_OPTIONS,
   MODE_OPTIONS,
   PORT_FIELDS,
+  SelectOption,
   TUN_STACK_OPTIONS,
 } from '~/modules/config/utils';
 import { useStoreActions } from '~/store/StateProvider';
@@ -37,30 +34,50 @@ import s0 from './Config.module.scss';
 
 const YACD_REPO_URL = 'https://github.com/metacubex/yacd';
 
+/** 选项都很少（4、5 个），分段按钮一下就能选中，比下拉框少点一次 */
+function toSegments(options: SelectOption[]): SegmentedOption<string>[] {
+  return options.map(([value, label]) => ({ value, label }));
+}
+
+/** 名称和开关并排的一项，几项挤在同一行里，不再各占一格 */
+function ToggleItem({
+  label,
+  name,
+  checked,
+  onChange,
+}: {
+  label: string;
+  name?: string;
+  checked?: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label className={s0.toggleItem}>
+      <span>{label}</span>
+      <Switch name={name} checked={checked} onChange={onChange} />
+    </label>
+  );
+}
+
 type Props = {
   dispatch: DispatchFn;
   configs: ClashGeneralConfig;
-  selectedChartStyleIndex: number;
   apiConfig: ClashAPIConfig;
 };
 
-export default function Config({ dispatch, configs, selectedChartStyleIndex, apiConfig }: Props) {
-  const { t, i18n } = useTranslation();
-
-  const { selectChartStyleIndex, updateAppConfig } = useStoreActions();
+export default function Config({ dispatch, configs, apiConfig }: Props) {
+  const { updateAppConfig } = useStoreActions();
   const {
     configState,
     openAPIConfigModal,
     handleInputOnChange,
     handleInputOnBlur,
-    handleReloadConfigFile,
-    handleRestartCore,
+    handleManagementAction,
+    runningAction,
     handleUpgradeCore,
     upgradingChannel,
-    handleUpgradeGeo,
     handleUpgradeUI,
     isUpgradingUI,
-    handleFlushFakeIPPool,
     versionQuery: { data: version },
     coreUpdate,
   } = useConfigPage({
@@ -81,76 +98,72 @@ export default function Config({ dispatch, configs, selectedChartStyleIndex, api
             <Settings size={20} />
             {t('general')}
           </div>
-          <div className={s0.section}>
-            {(version.meta && version.premium) ||
-              PORT_FIELDS.map((f) =>
+          {(version.meta && version.premium) || (
+            <div className={s0.portGrid}>
+              {PORT_FIELDS.map((f) =>
                 configState[f.key] !== undefined ? (
-                  <div key={f.key}>
-                    <div className={s0.label}>{f.label}</div>
+                  <label key={f.key} className={s0.portField}>
+                    <span className={s0.label}>{f.label}</span>
                     <Input
                       name={f.key}
+                      className={s0.portInput}
+                      inputMode="numeric"
                       value={configState[f.key]}
                       onChange={({ target: { name, value } }) =>
                         handleInputOnChange({ name, value })
                       }
                       onBlur={handleInputOnBlur}
                     />
-                  </div>
+                  </label>
                 ) : null,
               )}
+            </div>
+          )}
 
+          <div className={s0.section}>
             <div>
               <div className={s0.label}>Mode</div>
-              <Select
-                options={
+              <SegmentedControl
+                className={s0.segmentFit}
+                options={toSegments(
                   configState['mode-list']
                     ? configState['mode-list'].map((value) => [value, value])
-                    : MODE_OPTIONS
-                }
-                selected={
-                  configState['mode-list'] ? configState.mode : configState.mode.toLowerCase()
-                }
-                onChange={(e) => handleInputOnChange({ name: 'mode', value: e.target.value })}
+                    : MODE_OPTIONS,
+                )}
+                value={configState['mode-list'] ? configState.mode : configState.mode.toLowerCase()}
+                onChange={(value) => handleInputOnChange({ name: 'mode', value })}
+                label="Mode"
               />
             </div>
 
             <div>
               <div className={s0.label}>Log Level</div>
-              <Select
-                options={LOG_LEVEL_OPTIONS}
-                selected={configState['log-level'].toLowerCase()}
-                onChange={(e) => handleInputOnChange({ name: 'log-level', value: e.target.value })}
+              <SegmentedControl
+                className={s0.segmentFit}
+                options={toSegments(LOG_LEVEL_OPTIONS)}
+                value={configState['log-level'].toLowerCase()}
+                onChange={(value) => handleInputOnChange({ name: 'log-level', value })}
+                label="Log Level"
               />
             </div>
+          </div>
 
+          <div className={s0.toggles}>
             {(version.meta && version.premium) || (
-              <div>
-                <div className={s0.label}>{t('allow_lan')}</div>
-                <div className={s0.wrapSwitch}>
-                  <Switch
-                    name="allow-lan"
-                    checked={configState['allow-lan']}
-                    onChange={(value: boolean) =>
-                      handleInputOnChange({ name: 'allow-lan', value: value })
-                    }
-                  />
-                </div>
-              </div>
+              <ToggleItem
+                label={t('allow_lan')}
+                name="allow-lan"
+                checked={configState['allow-lan']}
+                onChange={(value) => handleInputOnChange({ name: 'allow-lan', value })}
+              />
             )}
-
             {version.meta && !version.premium && (
-              <div>
-                <div className={s0.label}>{t('tls_sniffing')}</div>
-                <div className={s0.wrapSwitch}>
-                  <Switch
-                    name="sniffing"
-                    checked={configState['sniffing']}
-                    onChange={(value: boolean) =>
-                      handleInputOnChange({ name: 'sniffing', value: value })
-                    }
-                  />
-                </div>
-              </div>
+              <ToggleItem
+                label={t('tls_sniffing')}
+                name="sniffing"
+                checked={configState['sniffing']}
+                onChange={(value) => handleInputOnChange({ name: 'sniffing', value })}
+              />
             )}
           </div>
         </div>
@@ -163,26 +176,22 @@ export default function Config({ dispatch, configs, selectedChartStyleIndex, api
                   <Cpu size={20} />
                   TUN
                 </div>
+                <div className={s0.toggles}>
+                  <ToggleItem
+                    label={t('enable_tun_device')}
+                    checked={configState['tun']?.enable}
+                    onChange={(value) => handleInputOnChange({ name: 'enable', value })}
+                  />
+                </div>
                 <div className={s0.section}>
                   <div>
-                    <div className={s0.label}>{t('enable_tun_device')}</div>
-                    <div className={s0.wrapSwitch}>
-                      <Switch
-                        checked={configState['tun']?.enable}
-                        onChange={(value: boolean) =>
-                          handleInputOnChange({ name: 'enable', value: value })
-                        }
-                      />
-                    </div>
-                  </div>
-                  <div>
                     <div className={s0.label}>TUN IP Stack</div>
-                    <Select
-                      options={TUN_STACK_OPTIONS}
-                      selected={configState.tun?.stack?.toLowerCase()}
-                      onChange={(e) =>
-                        handleInputOnChange({ name: 'stack', value: e.target.value })
-                      }
+                    <SegmentedControl
+                      className={s0.segmentFit}
+                      options={toSegments(TUN_STACK_OPTIONS)}
+                      value={configState.tun?.stack?.toLowerCase() ?? ''}
+                      onChange={(value) => handleInputOnChange({ name: 'stack', value })}
+                      label="TUN IP Stack"
                     />
                   </div>
                   <div>
@@ -266,7 +275,9 @@ export default function Config({ dispatch, configs, selectedChartStyleIndex, api
                   <Button
                     start={<RotateCw size={16} />}
                     label={t('reload_config_file')}
-                    onClick={handleReloadConfigFile}
+                    isLoading={runningAction === 'reload'}
+                    disabled={runningAction !== null}
+                    onClick={() => handleManagementAction('reload')}
                   />
                 </div>
                 {version.meta && !version.premium && (
@@ -275,7 +286,9 @@ export default function Config({ dispatch, configs, selectedChartStyleIndex, api
                     <Button
                       start={<DownloadCloud size={16} />}
                       label={t('upgrade_geo')}
-                      onClick={handleUpgradeGeo}
+                      isLoading={runningAction === 'upgradeGeo'}
+                      disabled={runningAction !== null}
+                      onClick={() => handleManagementAction('upgradeGeo')}
                     />
                   </div>
                 )}
@@ -284,7 +297,9 @@ export default function Config({ dispatch, configs, selectedChartStyleIndex, api
                   <Button
                     start={<Trash2 size={16} />}
                     label={t('flush_fake_ip_pool')}
-                    onClick={handleFlushFakeIPPool}
+                    isLoading={runningAction === 'flushFakeIP'}
+                    disabled={runningAction !== null}
+                    onClick={() => handleManagementAction('flushFakeIP')}
                   />
                 </div>
                 {version.meta && !version.premium && (
@@ -293,7 +308,9 @@ export default function Config({ dispatch, configs, selectedChartStyleIndex, api
                     <Button
                       start={<RotateCw size={16} />}
                       label={t('restart_core')}
-                      onClick={handleRestartCore}
+                      isLoading={runningAction === 'restart'}
+                      disabled={runningAction !== null}
+                      onClick={() => handleManagementAction('restart')}
                     />
                   </div>
                 )}
@@ -308,27 +325,6 @@ export default function Config({ dispatch, configs, selectedChartStyleIndex, api
             {t('dashboard')}
           </div>
           <div className={s0.section}>
-            <div>
-              <div className={s0.label}>{t('lang')}</div>
-              <div>
-                <Select
-                  options={LANGUAGE_OPTIONS}
-                  selected={i18n.language}
-                  onChange={(e) => i18n.changeLanguage(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className={s0.label}>{t('chart_style')}</div>
-              <Selection2
-                OptionComponent={TrafficChartSample}
-                optionPropsList={CONFIG_CHART_STYLE_PROPS}
-                selectedIndex={selectedChartStyleIndex}
-                onChange={selectChartStyleIndex}
-              />
-            </div>
-
             {canUpgrade ? null : (
               <div>
                 <div className={s0.label}>Yacd</div>

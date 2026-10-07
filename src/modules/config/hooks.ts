@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type { UpgradeChannel } from '~/api/configs';
 import * as logsApi from '~/api/logs';
 import { fetchVersion } from '~/api/version';
 import { useCoreUpdate } from '~/hooks/useCoreUpdate';
+import { t } from '~/misc/i18n';
 import {
   fetchConfigs,
   flushFakeIPPool,
@@ -28,6 +28,32 @@ const { useCallback, useEffect, useRef, useState } = React;
 const UI_RELOAD_DELAY_MS = 1500;
 
 type UpdateAppConfigFn = (name: string, value: unknown) => void;
+
+// 管理卡片里的一次性操作：按钮文案、成功/失败提示都从这里取
+const MANAGEMENT_ACTIONS = {
+  reload: {
+    run: reloadConfigFile,
+    successKey: 'reload_config_file_success',
+    failedKey: 'reload_config_file_failed',
+  },
+  upgradeGeo: {
+    run: upgradeGeo,
+    successKey: 'upgrade_geo_success',
+    failedKey: 'upgrade_geo_failed',
+  },
+  flushFakeIP: {
+    run: flushFakeIPPool,
+    successKey: 'flush_fake_ip_pool_success',
+    failedKey: 'flush_fake_ip_pool_failed',
+  },
+  restart: {
+    run: restartCore,
+    successKey: 'restart_core_success',
+    failedKey: 'restart_core_failed',
+  },
+} as const;
+
+export type ManagementAction = keyof typeof MANAGEMENT_ACTIONS;
 
 function useConfigVersionQuery(apiConfig: ClashAPIConfig) {
   return useSuspenseQuery({
@@ -76,8 +102,6 @@ export function useConfigPage({
   dispatch: DispatchFn;
   updateAppConfig: UpdateAppConfigFn;
 }) {
-  const { t } = useTranslation();
-
   useEffect(() => {
     dispatch(fetchConfigs(apiConfig));
   }, [apiConfig, dispatch]);
@@ -158,13 +182,24 @@ export function useConfigPage({
     [apiConfig, dispatch, updateAppConfig],
   );
 
-  const handleReloadConfigFile = useCallback(() => {
-    dispatch(reloadConfigFile(apiConfig));
-  }, [apiConfig, dispatch]);
+  // 正在执行的管理操作，null 表示空闲；同一时刻只跑一个，其余按钮跟着禁用
+  const [runningAction, setRunningAction] = useState<ManagementAction | null>(null);
 
-  const handleRestartCore = useCallback(() => {
-    dispatch(restartCore(apiConfig));
-  }, [apiConfig, dispatch]);
+  const handleManagementAction = useCallback(
+    async (action: ManagementAction) => {
+      if (runningAction !== null) return;
+      const { run, successKey, failedKey } = MANAGEMENT_ACTIONS[action];
+      setRunningAction(action);
+      const result = await dispatch(run(apiConfig));
+      setRunningAction(null);
+      if (result.ok) {
+        toast('success', t(successKey));
+      } else {
+        toast('error', t(failedKey, { message: result.message }));
+      }
+    },
+    [apiConfig, dispatch, runningAction],
+  );
 
   // 正在更新的通道，null 表示空闲；同时用来给两个按钮做 loading / 互斥
   const [upgradingChannel, setUpgradingChannel] = useState<UpgradeChannel | null>(null);
@@ -181,12 +216,8 @@ export function useConfigPage({
         toast('error', t('upgrade_core_failed', { message: result.message }));
       }
     },
-    [apiConfig, dispatch, t, upgradingChannel],
+    [apiConfig, dispatch, upgradingChannel],
   );
-
-  const handleUpgradeGeo = useCallback(() => {
-    dispatch(upgradeGeo(apiConfig));
-  }, [apiConfig, dispatch]);
 
   const [isUpgradingUI, setIsUpgradingUI] = useState(false);
 
@@ -202,25 +233,19 @@ export function useConfigPage({
     } else {
       toast('error', t('upgrade_ui_failed', { message: result.message }));
     }
-  }, [apiConfig, dispatch, isUpgradingUI, t]);
-
-  const handleFlushFakeIPPool = useCallback(() => {
-    dispatch(flushFakeIPPool(apiConfig));
-  }, [apiConfig, dispatch]);
+  }, [apiConfig, dispatch, isUpgradingUI]);
 
   return {
     configState,
     openAPIConfigModal,
     handleInputOnChange,
     handleInputOnBlur,
-    handleReloadConfigFile,
-    handleRestartCore,
+    handleManagementAction,
+    runningAction,
     handleUpgradeCore,
     upgradingChannel,
-    handleUpgradeGeo,
     handleUpgradeUI,
     isUpgradingUI,
-    handleFlushFakeIPPool,
     versionQuery,
     coreUpdate,
   };

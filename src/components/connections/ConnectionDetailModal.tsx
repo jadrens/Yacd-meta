@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { X } from '~/components/shared/FeatherIcons';
+import { t } from '~/misc/i18n';
 import prettyBytes from '~/misc/pretty-bytes';
 import { formatElapsed, getDateFnsLocale } from '~/modules/connections/utils';
 import { FormattedConn } from '~/store/connections';
@@ -31,11 +31,9 @@ function DetailGrid({ items }: { items: DetailItem[] }) {
 }
 
 export default function ConnectionDetailModal({ conn, onRequestClose }: Props) {
-  const { t, i18n } = useTranslation();
-
   const items = React.useMemo<DetailItem[]>(() => {
     if (!conn) return [];
-    const locale = getDateFnsLocale(i18n.language);
+    const locale = getDateFnsLocale();
     // 顺序按「连接怎么走 → 流量 → 基础信息 → 地址与元数据」组织
     return [
       // 路由
@@ -70,7 +68,7 @@ export default function ConnectionDetailModal({ conn, onRequestClose }: Props) {
       { label: t('c_source_port'), value: conn.sourcePort },
       { label: t('c_conn_id'), value: conn.id },
     ];
-  }, [conn, t, i18n.language]);
+  }, [conn]);
 
   return (
     <>

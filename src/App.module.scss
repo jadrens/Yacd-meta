@@ -11,6 +11,7 @@
 
   @media (max-width: 768px) {
     flex-direction: column;
+    padding-top: env(safe-area-inset-top);
   }
 }
 
@@ -19,9 +20,4 @@
   min-width: 0;
   overflow-y: auto;
   overflow-x: auto;
-
-  @media (max-width: 768px) {
-    padding-bottom: 0;
-    padding-top: calc(64px + env(safe-area-inset-top));
-  }
 }

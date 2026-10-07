@@ -1,11 +1,11 @@
 import { DragDropContext, Draggable, Droppable, DropResult } from '@hello-pangea/dnd';
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { Menu, Trash2, X } from '~/components/shared/FeatherIcons';
 import Modal from '~/components/shared/Modal';
 import Switch from '~/components/shared/SwitchThemed';
+import { t } from '~/misc/i18n';
 import { ConnectionColumn, ConnectionSettings, SourceMapItem } from '~/modules/connections/utils';
 
 import s from './ConnectionSettingsModal.module.scss';
@@ -61,8 +61,6 @@ export default function ConnectionSettingsModal({
   sourceMap,
   setSourceMap,
 }: Props) {
-  const { t } = useTranslation();
-
   const setSource = (key: keyof SourceMapItem, index: number, value: string) => {
     setSourceMap((prev) => prev.map((item, i) => (i === index ? { ...item, [key]: value } : item)));
   };
@@ -110,6 +108,12 @@ export default function ConnectionSettingsModal({
           hint={t('hide_conn_hint')}
           checked={settings.hideEnabled}
           onChange={(value) => updateSettings({ hideEnabled: value })}
+        />
+        <ToggleRow
+          label={t('hide_inner_conn')}
+          hint={t('hide_inner_conn_hint')}
+          checked={settings.hideInner}
+          onChange={(value) => updateSettings({ hideInner: value })}
         />
         <ToggleRow
           label={t('full_chain')}

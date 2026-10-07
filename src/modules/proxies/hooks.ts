@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import * as connAPI from '~/api/connections';
 import * as proxiesAPI from '~/api/proxies';
-import i18n from '~/misc/i18n';
+import { t } from '~/misc/i18n';
 import { readErrorMessage } from '~/misc/request-helper';
 import { delayPatchesAtom, proxyFilterText, setDelayPatch } from '~/store/proxies';
 import { useStoreActions } from '~/store/StateProvider';
@@ -18,11 +18,9 @@ import {
   GroupNows,
   matchesFilter,
   mergeDelayMapping,
-  NonProxyTypes,
   parseFilterSegments,
   ProxiesAppConfig,
   resolveChain,
-  resolveGroupTestUrl,
   retrieveGroupNamesFrom,
   snapshotGroupNows,
   splitItemsByLayout,
@@ -203,7 +201,7 @@ export function useSwitchProxy(apiConfig: ClashAPIConfig, autoCloseOldConns: boo
     },
     onError: (err, { groupName }, ctx) => {
       if (ctx?.snapshot) queryClient.setQueryData(queryKey, ctx.snapshot);
-      toast('error', i18n.t('switch_proxy_failed', { group: groupName, message: err.message }));
+      toast('error', t('switch_proxy_failed', { group: groupName, message: err.message }));
     },
     onSuccess: (_data, switchTo) => {
       if (!autoCloseOldConns) return;
@@ -264,7 +262,7 @@ export function useTestProxyLatency(apiConfig: ClashAPIConfig, appConfig: Proxie
       const failed = Boolean(message) || number === undefined;
       setDelayPatch(name, { number, failed, testing: false });
       if (failed && !options?.silent) {
-        toast('error', i18n.t('test_latency_failed', { name, message: message || 'Timeout' }));
+        toast('error', t('test_latency_failed', { name, message: message || 'Timeout' }));
       }
     },
     [apiConfig, latencyTestUrl, latencyTestTimeout, latencyTestExpectedStatus],
@@ -279,82 +277,6 @@ async function healthcheckProvider(apiConfig: ClashAPIConfig, name: string, time
       // 客户端超时触发的 AbortError 也走这里，忽略即可
     }
   });
-}
-
-/**
- * 整组测速。Meta 后端有 /group/{name}/delay，一次请求测完整组；老后端只能逐个节点测。
- */
-export function useTestGroupLatency(
-  apiConfig: ClashAPIConfig,
-  appConfig: ProxiesAppConfig,
-): [(opts: { groupName: string; isMeta: boolean; memberNames: string[] }) => void, boolean] {
-  const { getData } = useProxiesCache(apiConfig);
-  const { snapshot, refresh } = useRefreshAfterLatencyTest(apiConfig, appConfig.autoCloseOldConns);
-  const testProxy = useTestProxyLatency(apiConfig, appConfig);
-  const { latencyTestTimeout, latencyTestExpectedStatus } = appConfig;
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: async ({
-      groupName,
-      isMeta,
-      memberNames,
-    }: {
-      groupName: string;
-      isMeta: boolean;
-      memberNames: string[];
-    }) => {
-      if (isMeta) {
-        const group = getData()?.proxies[groupName];
-        await proxiesAPI.requestDelayForProxyGroup(
-          apiConfig,
-          groupName,
-          resolveGroupTestUrl(group, appConfig),
-          latencyTestTimeout,
-          latencyTestExpectedStatus,
-        );
-        return;
-      }
-      const dangle = getData()?.dangleProxyNames ?? [];
-      await Promise.all(
-        memberNames
-          .filter((name) => dangle.indexOf(name) > -1)
-          .map((name) => testProxy(name, undefined, { silent: true })),
-      );
-    },
-    onMutate: snapshot,
-    onSettled: (_data, _err, _vars, before) => refresh(before),
-  });
-
-  return [mutate, isPending];
-}
-
-/** 「全部测速」：先并发测所有独立节点，再逐个跑提供商的健康检查 */
-export function useTestAllLatency(
-  apiConfig: ClashAPIConfig,
-  appConfig: ProxiesAppConfig,
-): [() => void, boolean] {
-  const { getData } = useProxiesCache(apiConfig);
-  const { snapshot, refresh } = useRefreshAfterLatencyTest(apiConfig, appConfig.autoCloseOldConns);
-  const testProxy = useTestProxyLatency(apiConfig, appConfig);
-  const { providerHealthcheckTimeout } = appConfig;
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: async () => {
-      const data = getData();
-      if (!data) return;
-      await Promise.all(
-        data.dangleProxyNames.map((name) => testProxy(name, undefined, { silent: true })),
-      );
-      // 一个一个来，每个都设上限，免得某个慢提供商拖住整轮
-      for (const provider of data.proxyProviders) {
-        await healthcheckProvider(apiConfig, provider.name, providerHealthcheckTimeout);
-      }
-    },
-    onMutate: snapshot,
-    onSettled: (_data, _err, _vars, before) => refresh(before),
-  });
-
-  return [mutate, isPending];
 }
 
 export function useHealthcheckProvider(
@@ -411,40 +333,8 @@ function filterAvailableProxies(list: string[], delay: DelayMapping) {
   });
 }
 
-const getSortDelay = (
-  d:
-    | undefined
-    | {
-        number?: number;
-      },
-  proxyInfo?: ProxyItem,
-) => {
-  if (d && typeof d.number === 'number' && d.number > 0) {
-    return d.number;
-  }
-
-  const type = proxyInfo && proxyInfo.type;
-  if (type && NonProxyTypes.indexOf(type) > -1) return -1;
-
-  return 999999;
-};
-
 const ProxySortingFns = {
   Natural: (proxies: string[]) => proxies,
-  LatencyAsc: (proxies: string[], delay: DelayMapping, proxyMapping?: ProxiesMapping) => {
-    return proxies.sort((a, b) => {
-      const d1 = getSortDelay(delay[a], proxyMapping && proxyMapping[a]);
-      const d2 = getSortDelay(delay[b], proxyMapping && proxyMapping[b]);
-      return d1 - d2;
-    });
-  },
-  LatencyDesc: (proxies: string[], delay: DelayMapping, proxyMapping?: ProxiesMapping) => {
-    return proxies.sort((a, b) => {
-      const d1 = getSortDelay(delay[a], proxyMapping && proxyMapping[a]);
-      const d2 = getSortDelay(delay[b], proxyMapping && proxyMapping[b]);
-      return d2 - d1;
-    });
-  },
   NameAsc: (proxies: string[]) => {
     return proxies.sort();
   },
@@ -465,7 +355,6 @@ function filterAvailableProxiesAndSort(
   hideUnavailableProxies: boolean,
   segments: string[],
   proxySortBy: string,
-  proxies?: ProxiesMapping,
 ) {
   let filtered = [...all];
   if (hideUnavailableProxies) {
@@ -477,7 +366,7 @@ function filterAvailableProxiesAndSort(
   }
   // proxySortBy 来自 localStorage，可能是旧版本留下的、已经不存在的排序名
   const sortFn = ProxySortingFns[proxySortBy as ProxySortBy] ?? ProxySortingFns.Natural;
-  return sortFn(filtered, delay, proxies);
+  return sortFn(filtered);
 }
 
 const EMPTY_SEGMENTS: string[] = [];
@@ -493,24 +382,86 @@ export function useFilteredAndSorted(
   delay: DelayMapping,
   hideUnavailableProxies: boolean,
   proxySortBy: string,
-  proxies?: ProxiesMapping,
   /** 组名本身命中搜索时，组内节点就不再过滤，整组原样展示 */
   skipTextFilter = false,
 ) {
   const segments = useFilterSegments();
   const effectiveSegments = skipTextFilter ? EMPTY_SEGMENTS : segments;
-  return useMemo(
-    () =>
-      filterAvailableProxiesAndSort(
-        all,
-        delay,
-        hideUnavailableProxies,
-        effectiveSegments,
-        proxySortBy,
-        proxies,
-      ),
-    [all, delay, hideUnavailableProxies, effectiveSegments, proxySortBy, proxies],
+  // 只有隐藏不可用才看延迟表，其余情况不让测速刷新带着整组重算
+  const delayDep = hideUnavailableProxies ? delay : null;
+  const prev = useRef<string[]>(all);
+  return useMemo(() => {
+    const next = filterAvailableProxiesAndSort(
+      all,
+      delay,
+      hideUnavailableProxies,
+      effectiveSegments,
+      proxySortBy,
+    );
+    // 内容没变就沿用上一份数组：下游 groupDialerVariants 和几百个节点卡片的 memo 都认引用
+    if (sameNames(prev.current, next)) return prev.current;
+    prev.current = next;
+    return next;
+    // delay 经 delayDep 有条件地参与依赖
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [all, delayDep, hideUnavailableProxies, effectiveSegments, proxySortBy]);
+}
+
+function sameNames(a: string[], b: string[]) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/** 单个组里的搜索：和顶栏的全局搜索叠加，只在这个组的节点里再筛一遍 */
+export function useGroupSearch(names: string[]) {
+  const [query, setQuery] = useState('');
+  const segments = useMemo(() => parseFilterSegments(query), [query]);
+  const shown = useMemo(
+    () => (segments.length > 0 ? names.filter((n) => matchesFilter(n, segments)) : names),
+    [names, segments],
   );
+  return { query, setQuery, shown };
+}
+
+/**
+ * 元素是否已经滚到页面顶栏上方看不见了（被 sticky 顶栏盖住也算）。
+ * 只看「往上滚出去」，在视口下方还没滚到的不算，否则长列表里每个没看到的组都会报「看不见」。
+ */
+export function useScrolledPast(ref: React.RefObject<HTMLElement | null>, enabled: boolean) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) {
+      setPast(false);
+      return;
+    }
+    let io: IntersectionObserver | undefined;
+    // 顶栏高度随断点变（窄屏两行），建观察器时量一次。但不能在挂载的 effect 里当场量：
+    // 页面刚挂上上万个节点，读位置会逼浏览器提前同步排一遍版。rAF 回调在这一帧排版前执行，
+    // 从里面挂的定时器一定落在排版之后，那时布局是干净的，读取几乎不花时间
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const setup = () => {
+      const pageHeader = document.querySelector('header');
+      const top = pageHeader
+        ? Math.max(0, Math.round(pageHeader.getBoundingClientRect().bottom))
+        : 0;
+      io = new IntersectionObserver(
+        ([entry]) => setPast(!entry.isIntersecting && entry.boundingClientRect.top < top),
+        { rootMargin: `-${top}px 0px 0px 0px` },
+      );
+      io.observe(el);
+    };
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(setup, 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      io?.disconnect();
+    };
+  }, [ref, enabled]);
+  return past;
 }
 
 /** 代理组：组名命中，或组内有节点命中，才留在列表里 */
@@ -614,7 +565,7 @@ export function useProxiesPage({
 
 /**
  * 「全部收起 / 全部展开」：只要当前标签页下还有展开的分组就收起全部，
- * 全部已收起时再点则展开全部。
+ * 全部已收起时再点则展开全部。按 C 键收起全部。
  */
 export function useCollapseAll({
   prefix,
@@ -638,5 +589,22 @@ export function useCollapseAll({
     updateCollapsibleIsOpenBulk(prefix, names, allCollapsed);
   }, [updateCollapsibleIsOpenBulk, prefix, names, allCollapsed]);
 
+  // 全局快捷键 C：只收起不展开，连按也不会来回切换
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'c' && e.key !== 'C') return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented) return;
+      if (isEditableTarget(e.target)) return;
+      updateCollapsibleIsOpenBulk(prefix, names, false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [updateCollapsibleIsOpenBulk, prefix, names]);
+
   return [toggleAll, allCollapsed];
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }

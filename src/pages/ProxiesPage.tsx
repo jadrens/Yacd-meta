@@ -9,10 +9,11 @@ import {
   getLatencyTestExpectedStatus,
   getLatencyTestTimeout,
   getLatencyTestUrl,
-  getPreferBackendLatencyTestUrl,
   getProviderHealthcheckTimeout,
   getProxiesLayout,
+  getProxyCardMinWidth,
   getProxyGroupByProvider,
+  getProxyNameLines,
   getProxySortBy,
 } from '~/store/app';
 import { connect } from '~/store/StateProvider';
@@ -27,8 +28,9 @@ const getAppConfig = createSelector(
   getLatencyTestUrl,
   getLatencyTestTimeout,
   getLatencyTestExpectedStatus,
-  getPreferBackendLatencyTestUrl,
   getProviderHealthcheckTimeout,
+  getProxyNameLines,
+  getProxyCardMinWidth,
   (
     proxySortBy,
     hideUnavailableProxies,
@@ -38,8 +40,9 @@ const getAppConfig = createSelector(
     latencyTestUrl,
     latencyTestTimeout,
     latencyTestExpectedStatus,
-    preferBackendLatencyTestUrl,
     providerHealthcheckTimeout,
+    proxyNameLines,
+    proxyCardMinWidth,
   ) => ({
     proxySortBy,
     hideUnavailableProxies,
@@ -49,8 +52,9 @@ const getAppConfig = createSelector(
     latencyTestUrl,
     latencyTestTimeout,
     latencyTestExpectedStatus,
-    preferBackendLatencyTestUrl,
     providerHealthcheckTimeout,
+    proxyNameLines,
+    proxyCardMinWidth,
   }),
 );
 

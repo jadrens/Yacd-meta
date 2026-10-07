@@ -26,6 +26,17 @@ const variantsCollpapsibleWrap = {
 };
 
 const Collapsible = memo(({ children, isOpen }: { children: React.ReactNode; isOpen: boolean }) => {
+  // 收起动画播完就卸掉内容：收起的代理组里照样挂着几百张节点卡片，
+  // 白白参与每次渲染和布局。展开时内容和动画在同一次提交里回来
+  const [hasContent, setHasContent] = React.useState(isOpen);
+  if (isOpen && !hasContent) setHasContent(true);
+  // 收起动画还没播完又展开时，迟到的 'closed' 完成回调不能把内容卸掉
+  const isOpenRef = React.useRef(isOpen);
+  isOpenRef.current = isOpen;
+  const onAnimationComplete = React.useCallback((definition: unknown) => {
+    if (definition === 'closed' && !isOpenRef.current) setHasContent(false);
+  }, []);
+
   return (
     <LazyMotion features={domAnimation}>
       <m.div
@@ -33,8 +44,9 @@ const Collapsible = memo(({ children, isOpen }: { children: React.ReactNode; isO
         animate={isOpen ? 'open' : 'closed'}
         variants={variantsCollpapsibleWrap}
         style={{ overflow: 'hidden' }}
+        onAnimationComplete={onAnimationComplete}
       >
-        {children}
+        {hasContent ? children : null}
       </m.div>
     </LazyMotion>
   );

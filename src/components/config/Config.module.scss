@@ -13,13 +13,73 @@
 
 .section {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  column-gap: 24px;
+  row-gap: 8px;
   align-items: start;
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
+
+  & + & {
+    margin-top: 8px;
+  }
+}
+
+// 端口号最多 5 位，一格放一个，窄屏也能一行排下三四个
+.portGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 0 12px;
+  margin-bottom: 8px;
+}
+
+.portField {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.portInput {
+  font-family: var(--font-mono);
+  padding: 0 10px;
+}
+
+// 开关项：名称 + 开关并排，多项挤一行
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding-top: 16px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.toggles + .section {
+  margin-top: 8px;
+}
+
+// 分段按钮按文字宽度分配，不平分：Warning 这类长词平分时会被截成 War…
+.segmentFit > button {
+  flex: 1 0 auto;
+}
+
+.toggleItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  cursor: pointer;
 }
 
 // 同一项下并排的多个按钮（如内核更新的稳定版 / Alpha 版）

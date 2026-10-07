@@ -8,6 +8,7 @@ export {
   ChevronDown,
   ChevronUp,
   Cpu,
+  Crosshair,
   Database,
   Download,
   DownloadCloud,

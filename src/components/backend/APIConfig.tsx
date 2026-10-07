@@ -1,12 +1,12 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import Button from '~/components/shared/Button';
 import { AlertCircle, CheckCircle, Eye, EyeOff } from '~/components/shared/FeatherIcons';
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
 import SvgYacd from '~/components/shared/SvgYacd';
 import { useToggle } from '~/hooks/basic';
+import { t } from '~/misc/i18n';
 import { useBackendConfigForm } from '~/modules/backend/hooks';
 import type { ConnectionTestResult, Protocol } from '~/modules/backend/utils';
 import type { ClashAPIConfigWithAddedAt } from '~/store/types';
@@ -51,7 +51,6 @@ export default function APIConfig({
   onSelectConfig,
   onUpdateConfig,
 }: Props) {
-  const { t } = useTranslation();
   const [showSecret, toggleSecret] = useToggle();
   const {
     protocol,
