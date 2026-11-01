@@ -9,6 +9,7 @@ import { t } from '~/misc/i18n';
 import { PROXIES_QUERY_KEY } from '~/modules/proxies/hooks';
 import {
   fetchConfigs,
+  flushDNSCache,
   flushFakeIPPool,
   reloadConfigFile,
   restartCore,
@@ -64,6 +65,12 @@ const MANAGEMENT_ACTIONS = {
     run: flushFakeIPPool,
     successKey: 'flush_fake_ip_pool_success',
     failedKey: 'flush_fake_ip_pool_failed',
+    refresh: null,
+  },
+  flushDNS: {
+    run: flushDNSCache,
+    successKey: 'flush_dns_cache_success',
+    failedKey: 'flush_dns_cache_failed',
     refresh: null,
   },
   restart: {

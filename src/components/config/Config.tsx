@@ -7,6 +7,7 @@ import {
   GitHub,
   LogOut,
   Monitor,
+  RefreshCw,
   RotateCw,
   Settings,
   Tool,
@@ -300,6 +301,16 @@ export default function Config({ dispatch, configs, apiConfig }: Props) {
                     isLoading={runningAction === 'flushFakeIP'}
                     disabled={runningAction !== null}
                     onClick={() => handleManagementAction('flushFakeIP')}
+                  />
+                </div>
+                <div>
+                  <div className={s0.label}>DNS</div>
+                  <Button
+                    start={<RefreshCw size={16} />}
+                    label={t('flush_dns_cache')}
+                    isLoading={runningAction === 'flushDNS'}
+                    disabled={runningAction !== null}
+                    onClick={() => handleManagementAction('flushDNS')}
                   />
                 </div>
                 {version.meta && !version.premium && (

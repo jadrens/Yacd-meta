@@ -154,6 +154,12 @@ export function flushFakeIPPool(apiConfig: ClashAPIConfig) {
     toActionResult(configsAPI.flushFakeIPPool(apiConfig), 'Error flush FakeIP pool');
 }
 
+export function flushDNSCache(apiConfig: ClashAPIConfig) {
+  // 只清内核的 DNS 解析缓存，配置没变，不需要回头拉 configs
+  return async (): Promise<ActionResult> =>
+    toActionResult(configsAPI.flushDNSCache(apiConfig), 'Error flush DNS cache');
+}
+
 export const initialState: StateConfigs = {
   configs: {
     port: 7890,

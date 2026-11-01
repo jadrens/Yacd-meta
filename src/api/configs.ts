@@ -4,6 +4,7 @@ import { ClashAPIConfig } from '~/types';
 
 const endpoint = '/configs';
 const flushFakeIPPoolEndpoint = '/cache/fakeip/flush';
+const flushDNSCacheEndpoint = '/cache/dns/flush';
 const restartCoreEndpoint = '/restart';
 const upgradeCoreEndpoint = '/upgrade';
 const upgradeGeoEndpoint = '/upgrade/geo';
@@ -64,4 +65,9 @@ export async function upgradeUI(apiConfig: ClashAPIConfig) {
 export async function flushFakeIPPool(apiConfig: ClashAPIConfig) {
   const { url, init } = getURLAndInit(apiConfig);
   return await fetch(url + flushFakeIPPoolEndpoint, { ...init, method: 'POST' });
+}
+
+export async function flushDNSCache(apiConfig: ClashAPIConfig) {
+  const { url, init } = getURLAndInit(apiConfig);
+  return await fetch(url + flushDNSCacheEndpoint, { ...init, method: 'POST' });
 }
