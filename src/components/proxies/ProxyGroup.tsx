@@ -19,6 +19,7 @@ import { useStoreActions } from '~/store/StateProvider';
 import { DelayMapping, ProxiesMapping, ProxyItem } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
+import { getGroupIcon } from './GroupIcons';
 import {
   getLatencyColor,
   ProxyCard,
@@ -52,6 +53,8 @@ function buildNowChain(proxies: ProxiesMapping, groupName: string): string | nul
 
 type Props = {
   name: string;
+  /** 显示用的短名（抽屉里去掉 [abc] 后缀），缺省为 name */
+  label?: string;
   delay: DelayMapping;
   proxies: ProxiesMapping;
   isOpen: boolean;
@@ -62,6 +65,7 @@ type Props = {
 
 export const ProxyGroup = memo(function ProxyGroup({
   name,
+  label,
   delay,
   proxies,
   isOpen,
@@ -90,6 +94,7 @@ export const ProxyGroup = memo(function ProxyGroup({
   const nowLatencyColor = getLatencyColor(nowLatency?.number, httpsLatencyTest);
 
   const version = useVersion(apiConfig);
+  const GroupIcon = getGroupIcon(name);
 
   const isSelectable = useMemo(
     () => ['Selector', version.meta && 'Fallback', version.meta && 'URLTest'].includes(type),
@@ -200,6 +205,8 @@ export const ProxyGroup = memo(function ProxyGroup({
     <ProxyCard>
       <ProxyCardHeader
         name={name}
+        label={label}
+        icon={GroupIcon ? <GroupIcon size={15} /> : undefined}
         type={type}
         isOpen={effectiveIsOpen}
         toggle={toggle}
@@ -277,7 +284,7 @@ export const ProxyGroup = memo(function ProxyGroup({
             aria-hidden={!headerPast}
           >
             <span className={s0.floatName} title={name}>
-              {name}
+              {label ?? name}
             </span>
             <button
               type="button"

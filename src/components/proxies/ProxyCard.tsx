@@ -25,6 +25,8 @@ export function ProxyCard({ children }: { children: React.ReactNode }) {
 /** 卡片头部：名称 + 类型徽章 + 右侧延迟 / 测速 / 折叠箭头。整行点击折叠。 */
 export function ProxyCardHeader({
   name,
+  label,
+  icon,
   type,
   isOpen,
   toggle,
@@ -37,6 +39,9 @@ export function ProxyCardHeader({
   headerRef,
 }: {
   name: string;
+  /** 显示用的名称，缺省为 name；悬停提示始终是完整的 name */
+  label?: string;
+  icon?: React.ReactNode;
   type: string;
   isOpen: boolean;
   toggle: () => void;
@@ -68,8 +73,13 @@ export function ProxyCardHeader({
       tabIndex={0}
       aria-expanded={isOpen}
     >
+      {icon ? (
+        <span className={s.headerIcon} aria-hidden>
+          {icon}
+        </span>
+      ) : null}
       <span className={s.name} title={name}>
-        {name}
+        {label ?? name}
       </span>
       {type ? <span className={s.typeBadge}>{type}</span> : null}
       {badges}

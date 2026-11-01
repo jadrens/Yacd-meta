@@ -15,6 +15,7 @@ import { ClashAPIConfig } from '~/types';
 import {
   findReselectedGroups,
   formatProxyProviders,
+  groupIntoDrawers,
   GroupNows,
   matchesFilter,
   mergeDelayMapping,
@@ -542,10 +543,15 @@ export function useProxiesPage({
 
   const [activeTab, setActiveTab] = useState<'proxies' | 'providers'>('proxies');
 
+  const groupEntries = useMemo(() => groupIntoDrawers(groupNames), [groupNames]);
+  const drawerNames = useMemo(
+    () => groupEntries.filter((entry) => entry.kind === 'drawer').map((entry) => entry.name),
+    [groupEntries],
+  );
   const proxyGroups = useMemo(() => {
-    const formatted = groupNames.map((name, i) => ({ name, i }));
+    const formatted = groupEntries.map((entry, i) => ({ entry, i }));
     return splitItemsByLayout(formatted, proxiesLayout);
-  }, [groupNames, proxiesLayout]);
+  }, [groupEntries, proxiesLayout]);
 
   const providers = useMemo(() => {
     const formatted = proxyProviders.map((item, i) => ({ item, i }));
@@ -559,6 +565,7 @@ export function useProxiesPage({
     activeTab,
     setActiveTab,
     proxyGroups,
+    drawerNames,
     providers,
   };
 }
@@ -568,12 +575,11 @@ export function useProxiesPage({
  * 全部已收起时再点则展开全部。按 C 键收起全部。
  */
 export function useCollapseAll({
-  prefix,
-  names,
+  keys,
   collapsibleIsOpen,
 }: {
-  prefix: string;
-  names: string[];
+  /** 折叠状态的完整键，形如 `proxyGroup:名称` */
+  keys: string[];
   collapsibleIsOpen: Record<string, boolean>;
 }): [() => void, boolean] {
   const {
@@ -581,13 +587,13 @@ export function useCollapseAll({
   } = useStoreActions();
 
   const allCollapsed = useMemo(
-    () => !names.some((name) => collapsibleIsOpen[`${prefix}:${name}`]),
-    [names, collapsibleIsOpen, prefix],
+    () => !keys.some((key) => collapsibleIsOpen[key]),
+    [keys, collapsibleIsOpen],
   );
 
   const toggleAll = useCallback(() => {
-    updateCollapsibleIsOpenBulk(prefix, names, allCollapsed);
-  }, [updateCollapsibleIsOpenBulk, prefix, names, allCollapsed]);
+    updateCollapsibleIsOpenBulk(keys, allCollapsed);
+  }, [updateCollapsibleIsOpenBulk, keys, allCollapsed]);
 
   // 全局快捷键 C：只收起不展开，连按也不会来回切换
   useEffect(() => {
@@ -595,11 +601,11 @@ export function useCollapseAll({
       if (e.key !== 'c' && e.key !== 'C') return;
       if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented) return;
       if (isEditableTarget(e.target)) return;
-      updateCollapsibleIsOpenBulk(prefix, names, false);
+      updateCollapsibleIsOpenBulk(keys, false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [updateCollapsibleIsOpenBulk, prefix, names]);
+  }, [updateCollapsibleIsOpenBulk, keys]);
 
   return [toggleAll, allCollapsed];
 }

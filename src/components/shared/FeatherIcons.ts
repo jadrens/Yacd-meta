@@ -16,6 +16,7 @@ export {
   Eye,
   EyeOff,
   FileText,
+  Folder,
   GitHub,
   Globe,
   Hash,

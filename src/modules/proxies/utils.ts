@@ -163,6 +163,44 @@ export function retrieveGroupNamesFrom(proxies: ProxiesMapping): [string[], stri
   return [groupNames, proxyNames];
 }
 
+// 结尾的 [abc] 是抽屉名，前面的 xxx 不能为空
+const DRAWER_NAME_RE = /^(.*\S)\s*\[([^[\]]+)\]$/;
+
+/** 拆开「xxx[abc]」形式的组名：drawer 是抽屉名 abc，label 是组在抽屉里显示的短名 xxx */
+export function parseDrawerName(name: string): { drawer: string; label: string } | null {
+  const m = DRAWER_NAME_RE.exec(name);
+  if (!m) return null;
+  const drawer = m[2].trim();
+  return drawer ? { drawer, label: m[1] } : null;
+}
+
+export type GroupDrawerEntry = { kind: 'drawer'; name: string; members: string[] };
+export type GroupListEntry = { kind: 'group'; name: string } | GroupDrawerEntry;
+
+/**
+ * 组名形如 xxx[abc] 的组收进抽屉 abc。抽屉占它第一个成员原来的位置，
+ * 成员之间保持原有顺序。
+ */
+export function groupIntoDrawers(groupNames: string[]): GroupListEntry[] {
+  const entries: GroupListEntry[] = [];
+  const drawers = new Map<string, GroupDrawerEntry>();
+  for (const name of groupNames) {
+    const parsed = parseDrawerName(name);
+    if (!parsed) {
+      entries.push({ kind: 'group', name });
+      continue;
+    }
+    let drawer = drawers.get(parsed.drawer);
+    if (!drawer) {
+      drawer = { kind: 'drawer', name: parsed.drawer, members: [] };
+      drawers.set(parsed.drawer, drawer);
+      entries.push(drawer);
+    }
+    drawer.members.push(name);
+  }
+  return entries;
+}
+
 /** 一个基础节点，连同经中转出来的变体（如 foo_vhk、foo_vjp、foo_vhk1u） */
 export type DialerGroupedEntry = { name: string; variants: string[] };
 

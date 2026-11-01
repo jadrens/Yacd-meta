@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { ProxiesHeader } from '~/components/proxies/ProxiesHeader';
 import { ProxyGroup } from '~/components/proxies/ProxyGroup';
+import { ProxyGroupDrawer } from '~/components/proxies/ProxyGroupDrawer';
 import { ProxyProvider } from '~/components/proxies/ProxyProvider';
 import {
   useCollapseAll,
@@ -44,6 +45,7 @@ export default function Proxies({ collapsibleIsOpen, apiConfig, appConfig }: Pro
     activeTab,
     setActiveTab,
     proxyGroups,
+    drawerNames,
     providers,
   } = useProxiesPage({
     groupNames: visibleGroupNames,
@@ -60,10 +62,19 @@ export default function Proxies({ collapsibleIsOpen, apiConfig, appConfig }: Pro
     [visibleProviders],
   );
 
-  // 折叠是视图操作，只作用于搜索后可见的卡片
+  // 折叠是视图操作，只作用于搜索后可见的卡片；代理组页连同组抽屉一起收放
+  const collapseKeys = React.useMemo(
+    () =>
+      activeTab === 'proxies'
+        ? [
+            ...visibleGroupNames.map((name) => `proxyGroup:${name}`),
+            ...drawerNames.map((name) => `proxyGroupDrawer:${name}`),
+          ]
+        : visibleProviderNames.map((name) => `proxyProvider:${name}`),
+    [activeTab, visibleGroupNames, drawerNames, visibleProviderNames],
+  );
   const [toggleCollapseAll, allCollapsed] = useCollapseAll({
-    prefix: activeTab === 'proxies' ? 'proxyGroup' : 'proxyProvider',
-    names: activeTab === 'proxies' ? visibleGroupNames : visibleProviderNames,
+    keys: collapseKeys,
     collapsibleIsOpen,
   });
 
@@ -96,17 +107,34 @@ export default function Proxies({ collapsibleIsOpen, apiConfig, appConfig }: Pro
       <div className={containerClassName}>
         {proxyGroups.map((column, i) => (
           <div key={i} className={s0.column}>
-            {column.map(({ name, i: originalIndex }) => (
-              <div className={s0.group} key={name} style={{ order: originalIndex }}>
-                <ProxyGroup
-                  name={name}
-                  delay={delay}
-                  apiConfig={apiConfig}
-                  appConfig={appConfig}
-                  proxies={proxies}
-                  isOpen={Boolean(collapsibleIsOpen[`proxyGroup:${name}`])}
-                  httpsLatencyTest={httpsLatencyTest}
-                />
+            {column.map(({ entry, i: originalIndex }) => (
+              <div
+                className={s0.group}
+                key={`${entry.kind}:${entry.name}`}
+                style={{ order: originalIndex }}
+              >
+                {entry.kind === 'drawer' ? (
+                  <ProxyGroupDrawer
+                    name={entry.name}
+                    members={entry.members}
+                    delay={delay}
+                    apiConfig={apiConfig}
+                    appConfig={appConfig}
+                    proxies={proxies}
+                    collapsibleIsOpen={collapsibleIsOpen}
+                    httpsLatencyTest={httpsLatencyTest}
+                  />
+                ) : (
+                  <ProxyGroup
+                    name={entry.name}
+                    delay={delay}
+                    apiConfig={apiConfig}
+                    appConfig={appConfig}
+                    proxies={proxies}
+                    isOpen={Boolean(collapsibleIsOpen[`proxyGroup:${entry.name}`])}
+                    httpsLatencyTest={httpsLatencyTest}
+                  />
+                )}
               </div>
             ))}
           </div>

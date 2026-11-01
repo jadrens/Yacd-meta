@@ -38,6 +38,8 @@ export const data = {
   group_search_placeholder: 'Search nodes in this group',
   group_search_empty: 'No matching nodes',
   collapse_group: 'Collapse group',
+  drawer_group_count: '{{count}} groups',
+  drawer_group_count_one: '1 group',
   locate_now: 'Locate selected node',
   collapse_all: 'Collapse all',
   collapse_all_hint: 'Collapse all (C)',

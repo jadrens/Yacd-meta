@@ -33,6 +33,12 @@
   }
 }
 
+.headerIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
 .name {
   font-size: 0.98rem;
   font-weight: 600;
@@ -181,6 +187,31 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
+}
+
+/* ---------- 组抽屉 ---------- */
+
+.drawerSummary {
+  min-width: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+
+  // 抽屉里的组卡片压平一档，和外层抽屉区分开
+  > .card {
+    padding: 10px 12px;
+    border-radius: 11px;
+    box-shadow: none;
+  }
 }
 
 /* ---------- 组内搜索 ---------- */
