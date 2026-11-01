@@ -1,6 +1,9 @@
 import { getURLAndInit } from '~/misc/request-helper';
 import { ClashAPIConfig } from '~/types';
 
+// 侧边栏靠这个请求挂起，连不上的后端不能让整个界面一直转圈
+const VERSION_TIMEOUT_MS = 5000;
+
 type VersionData = {
   version?: string;
   premium?: boolean;
@@ -20,7 +23,10 @@ export async function fetchVersion(
   let json = {};
   try {
     const { url, init } = getURLAndInit(apiConfig);
-    const res = await fetch(url + endpoint, init);
+    const res = await fetch(url + endpoint, {
+      ...init,
+      signal: AbortSignal.timeout(VERSION_TIMEOUT_MS),
+    });
     if (res.ok) {
       json = await res.json();
     }

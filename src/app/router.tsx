@@ -31,7 +31,10 @@ function DashboardRouter() {
     <>
       <APIDiscoveryContainer />
       <SideBar />
-      <div className={styles.content}>{useRoutes(routes)}</div>
+      {/* 单独的 Suspense：页面数据还在加载（比如刚切到一个不通的后端）时侧边栏仍可操作 */}
+      <div className={styles.content}>
+        <Suspense fallback={<Loading />}>{useRoutes(routes)}</Suspense>
+      </div>
     </>
   );
 }
