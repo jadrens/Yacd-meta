@@ -222,6 +222,7 @@ export const data = {
   no_saved_backends: 'No backend saved yet',
   backend_in_use: 'In use',
   backend_no_secret: 'No secret',
+  manage_backends: 'Manage backends',
   use_this_backend: 'Switch to this backend',
   remove_backend: 'Remove this backend',
   show_secret: 'Show secret',

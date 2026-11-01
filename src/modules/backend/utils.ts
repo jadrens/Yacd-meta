@@ -26,6 +26,11 @@ function isIPv6(host: string) {
   return host.includes(':');
 }
 
+/** 侧边栏放不下完整地址，去掉协议只留 host:port/path */
+export function formatBackendLabel(baseURL: string) {
+  return baseURL.replace(/^https?:\/\//, '');
+}
+
 /** 把完整 baseURL 拆成协议 / 主机 / 端口，解析失败返回 null */
 export function splitAPIBaseURL(baseURL: string): BackendFields | null {
   let url: URL;

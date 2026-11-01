@@ -1,0 +1,41 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 8px 8px;
+
+  @media (max-width: 768px) {
+    margin: 0 0 8px;
+  }
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  font-size: 0.8em;
+  padding-left: 8px;
+  padding-right: 22px;
+  background-position: right 8px center;
+  text-overflow: ellipsis;
+}
+
+.manage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-icon);
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(176, 206, 255, 0.221);
+    color: var(--color-focus-blue);
+  }
+}

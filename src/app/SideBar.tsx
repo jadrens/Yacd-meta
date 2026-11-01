@@ -3,17 +3,29 @@ import * as React from 'react';
 import { FileText, Globe, Link2, Settings } from 'react-feather';
 import { Link, useLocation } from 'react-router-dom';
 
+import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
 import { ThemeSwitcher } from '~/components/shared/ThemeSwitcher';
 import { useVersion } from '~/hooks/useVersion';
 import { t } from '~/misc/i18n';
-import { getClashAPIConfig } from '~/store/app';
+import {
+  getClashAPIConfig,
+  getClashAPIConfigs,
+  getSelectedClashAPIConfigIndex,
+  selectClashAPIConfig,
+} from '~/store/app';
+import { openModal } from '~/store/modals';
 import { connect } from '~/store/StateProvider';
-import type { State } from '~/store/types';
+import type { ClashAPIConfigWithAddedAt, DispatchFn, State } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
 import s from './SideBar.module.scss';
 
-type Props = { apiConfig: ClashAPIConfig };
+type Props = {
+  dispatch: DispatchFn;
+  apiConfig: ClashAPIConfig;
+  apiConfigs: ClashAPIConfigWithAddedAt[];
+  selectedIndex: number;
+};
 
 const icons = {
   globe: Globe,
@@ -70,6 +82,8 @@ const pages: Array<Omit<SideBarRowProps, 'isActive'>> = [
 
 const mapState = (s: State) => ({
   apiConfig: getClashAPIConfig(s),
+  apiConfigs: getClashAPIConfigs(s),
+  selectedIndex: getSelectedClashAPIConfigIndex(s),
 });
 
 export default connect(mapState)(SideBar);
@@ -81,6 +95,12 @@ function SideBar(props: Props) {
   return (
     <div className={s.root}>
       <div className={version.meta && version.premium ? s.logo_singbox : s.logo_meta} />
+      <BackendSwitcher
+        apiConfigs={props.apiConfigs}
+        selectedIndex={props.selectedIndex}
+        onSelect={(config) => props.dispatch(selectClashAPIConfig(config))}
+        onManage={() => props.dispatch(openModal('apiConfig'))}
+      />
       <div className={s.rows}>
         {pages.map(({ to, iconId, labelText }) => (
           <SideBarRow
