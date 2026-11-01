@@ -1,11 +1,12 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import * as React from 'react';
 
 import type { UpgradeChannel } from '~/api/configs';
 import * as logsApi from '~/api/logs';
-import { fetchVersion } from '~/api/version';
+import { fetchVersion, requestVersion } from '~/api/version';
 import { useCoreUpdate } from '~/hooks/useCoreUpdate';
 import { t } from '~/misc/i18n';
+import { PROXIES_QUERY_KEY } from '~/modules/proxies/hooks';
 import {
   fetchConfigs,
   flushFakeIPPool,
@@ -26,30 +27,50 @@ const { useCallback, useEffect, useRef, useState } = React;
 
 // 面板更新成功后到自动刷新之间的间隔，够看清通知即可
 const UI_RELOAD_DELAY_MS = 1500;
+// 内核重启期间轮询 /version 的间隔和次数
+const CORE_POLL_INTERVAL_MS = 1000;
+const CORE_POLL_ATTEMPTS = 20;
 
 type UpdateAppConfigFn = (name: string, value: unknown) => void;
 
-// 管理卡片里的一次性操作：按钮文案、成功/失败提示都从这里取
+async function waitForCore(apiConfig: ClashAPIConfig) {
+  for (let i = 0; i < CORE_POLL_ATTEMPTS; i++) {
+    await new Promise((resolve) => setTimeout(resolve, CORE_POLL_INTERVAL_MS));
+    try {
+      if ((await requestVersion(apiConfig)).ok) return true;
+    } catch (err) {
+      // 还没起来，接着等
+    }
+  }
+  return false;
+}
+
+// 管理卡片里的一次性操作：按钮文案、成功/失败提示都从这里取；
+// refresh 表示操作成功后内核状态变了要刷新界面，'restart' 要先等内核重启完
 const MANAGEMENT_ACTIONS = {
   reload: {
     run: reloadConfigFile,
     successKey: 'reload_config_file_success',
     failedKey: 'reload_config_file_failed',
+    refresh: 'now',
   },
   upgradeGeo: {
     run: upgradeGeo,
     successKey: 'upgrade_geo_success',
     failedKey: 'upgrade_geo_failed',
+    refresh: 'now',
   },
   flushFakeIP: {
     run: flushFakeIPPool,
     successKey: 'flush_fake_ip_pool_success',
     failedKey: 'flush_fake_ip_pool_failed',
+    refresh: null,
   },
   restart: {
     run: restartCore,
     successKey: 'restart_core_success',
     failedKey: 'restart_core_failed',
+    refresh: 'restart',
   },
 } as const;
 
@@ -182,23 +203,39 @@ export function useConfigPage({
     [apiConfig, dispatch, updateAppConfig],
   );
 
+  const queryClient = useQueryClient();
+
+  // reload 之后代理组、节点都可能变了；只拉 /configs 的话代理页会继续显示旧缓存
+  const invalidateCoreQueries = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: [PROXIES_QUERY_KEY, apiConfig] });
+    queryClient.invalidateQueries({ queryKey: ['/version', apiConfig] });
+  }, [apiConfig, queryClient]);
+
+  const refreshAfterRestart = useCallback(async () => {
+    if (!(await waitForCore(apiConfig))) return;
+    dispatch(fetchConfigs(apiConfig));
+    invalidateCoreQueries();
+  }, [apiConfig, dispatch, invalidateCoreQueries]);
+
   // 正在执行的管理操作，null 表示空闲；同一时刻只跑一个，其余按钮跟着禁用
   const [runningAction, setRunningAction] = useState<ManagementAction | null>(null);
 
   const handleManagementAction = useCallback(
     async (action: ManagementAction) => {
       if (runningAction !== null) return;
-      const { run, successKey, failedKey } = MANAGEMENT_ACTIONS[action];
+      const { run, successKey, failedKey, refresh } = MANAGEMENT_ACTIONS[action];
       setRunningAction(action);
       const result = await dispatch(run(apiConfig));
       setRunningAction(null);
       if (result.ok) {
         toast('success', t(successKey));
+        if (refresh === 'now') invalidateCoreQueries();
+        if (refresh === 'restart') refreshAfterRestart();
       } else {
         toast('error', t(failedKey, { message: result.message }));
       }
     },
-    [apiConfig, dispatch, runningAction],
+    [apiConfig, dispatch, invalidateCoreQueries, refreshAfterRestart, runningAction],
   );
 
   // 正在更新的通道，null 表示空闲；同时用来给两个按钮做 loading / 互斥
@@ -212,11 +249,12 @@ export function useConfigPage({
       setUpgradingChannel(null);
       if (result.ok) {
         toast('success', t('upgrade_core_success'));
+        refreshAfterRestart();
       } else {
         toast('error', t('upgrade_core_failed', { message: result.message }));
       }
     },
-    [apiConfig, dispatch, upgradingChannel],
+    [apiConfig, dispatch, refreshAfterRestart, upgradingChannel],
   );
 
   const [isUpgradingUI, setIsUpgradingUI] = useState(false);

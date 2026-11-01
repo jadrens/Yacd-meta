@@ -30,7 +30,7 @@ import {
 
 const { useCallback, useEffect, useMemo, useRef, useState } = React;
 
-const PROXIES_QUERY_KEY = '/proxies';
+export const PROXIES_QUERY_KEY = '/proxies';
 
 type SwitchTo = { groupName: string; itemName: string };
 
