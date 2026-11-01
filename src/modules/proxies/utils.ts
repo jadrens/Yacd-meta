@@ -163,11 +163,21 @@ export function retrieveGroupNamesFrom(proxies: ProxiesMapping): [string[], stri
   return [groupNames, proxyNames];
 }
 
-/** 一个基础节点，连同经 dialer-proxy 中转出来的变体（如 foo_vhk、foo_vjp） */
+/** 一个基础节点，连同经中转出来的变体（如 foo_vhk、foo_vjp、foo_vhk1u） */
 export type DialerGroupedEntry = { name: string; variants: string[] };
 
 /**
- * 把「基础节点名 + _后缀、且配了 dialer-proxy」的节点并到它的基础节点下面。
+ * 服务端中转条目的后缀：foo_vhk1u = foo 经 hkal1 的 hy2 入口转发（u = hy2，t = anytls）。
+ * 这类条目没有 dialer-proxy，只能按名字认；和生成器 transit.py 的 RELAY_SUFFIXES 保持一致。
+ */
+const RELAY_SUFFIX = /^v(?:hk1|hk2|us)[tu]$/;
+
+const isVariant = (name: string, proxies: ProxiesMapping) =>
+  Boolean(proxies[name]?.['dialer-proxy']) ||
+  RELAY_SUFFIX.test(name.slice(name.lastIndexOf('_') + 1));
+
+/**
+ * 把「基础节点名 + _后缀」的变体（配了 dialer-proxy，或是服务端中转后缀）并到它的基础节点下面。
  * 只有基础节点也在同一份列表里时才合并，否则（比如被搜索或隐藏不可用过滤掉了）
  * 变体照常单独出现。顺序跟着基础节点走。
  */
@@ -178,11 +188,10 @@ export function groupDialerVariants(
   const present = new Set(names);
   const baseOf = new Map<string, string>();
   for (const name of names) {
-    if (!proxies[name]?.['dialer-proxy']) continue;
     const cut = name.lastIndexOf('_');
-    if (cut <= 0) continue;
+    if (cut <= 0 || !isVariant(name, proxies)) continue;
     const base = name.slice(0, cut);
-    if (present.has(base) && !proxies[base]?.['dialer-proxy']) baseOf.set(name, base);
+    if (present.has(base) && !isVariant(base, proxies)) baseOf.set(name, base);
   }
   if (baseOf.size === 0) return names.map((name) => ({ name, variants: [] }));
 
