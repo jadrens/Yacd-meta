@@ -208,7 +208,7 @@ export type DialerGroupedEntry = { name: string; variants: string[] };
  * 服务端中转条目的后缀：foo_vhk1u = foo 经 hkal1 的 hy2 入口转发（u = hy2，t = anytls）。
  * 这类条目没有 dialer-proxy，只能按名字认；和生成器 transit.py 的 RELAY_SUFFIXES 保持一致。
  */
-const RELAY_SUFFIX = /^v(?:hk1|hk2|us)[tu]$/;
+const RELAY_SUFFIX = /^v(?:hk1|jp1)[tu]$/;
 
 const isVariant = (name: string, proxies: ProxiesMapping) =>
   Boolean(proxies[name]?.['dialer-proxy']) ||
