@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import Collapsible from '~/components/shared/Collapsible';
 import { ChevronUp, Crosshair, Search, X } from '~/components/shared/FeatherIcons';
+import { getGroupIcon } from '~/components/shared/GroupIcons';
 import { useVersion } from '~/hooks/useVersion';
 import { t } from '~/misc/i18n';
 import {
@@ -19,7 +20,6 @@ import { useStoreActions } from '~/store/StateProvider';
 import { DelayMapping, ProxiesMapping, ProxyItem } from '~/store/types';
 import { ClashAPIConfig } from '~/types';
 
-import { getGroupIcon } from './GroupIcons';
 import {
   getLatencyColor,
   ProxyCard,

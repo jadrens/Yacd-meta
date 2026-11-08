@@ -403,6 +403,7 @@ export function formatConnectionDataItem(
     chainsFull: formatFullChain(chainList),
     outboundType: getOutboundType(chainNode),
     rule: !rulePayload ? rule : `${rule} :: ${rulePayload}`,
+    geosite: (/^geosite$/i.test(rule) && rulePayload) || '',
     ...metadata,
     host: `${host2}:${destinationPort}`,
     sniffHost: sniffHost || '-',

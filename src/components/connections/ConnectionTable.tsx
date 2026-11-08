@@ -3,6 +3,7 @@ import * as React from 'react';
 import { RowComponentProps, List as VirtualList } from 'react-window';
 
 import { ArrowDown, ArrowUp, ChevronDown, Sliders, X } from '~/components/shared/FeatherIcons';
+import { getGeositeIcon } from '~/components/shared/GroupIcons';
 import { t } from '~/misc/i18n';
 import prettyBytes from '~/misc/pretty-bytes';
 import { useElementWidth } from '~/modules/connections/hooks';
@@ -118,9 +119,11 @@ function Cell({
         );
       }
       const value = String((conn as any)[column.id] ?? '');
+      const RuleIcon = column.id === 'rule' ? getGeositeIcon(conn.geosite) : undefined;
       return (
-        <span className={cx(s.chip, s.chipNeutral)} title={value}>
-          {value}
+        <span className={cx(s.chip, s.chipNeutral, RuleIcon && s.chipIcon)} title={value}>
+          {RuleIcon && <RuleIcon size={12} />}
+          <span className={s.chipText}>{value}</span>
         </span>
       );
     }

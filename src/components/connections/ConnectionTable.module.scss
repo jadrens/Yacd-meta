@@ -213,6 +213,22 @@
   white-space: nowrap;
 }
 
+/* GeoSite 规则前的站点图标：图标不缩，文字照常省略 */
+.chipIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  > svg {
+    flex-shrink: 0;
+  }
+}
+
+.chipText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .chipTcp {
   background: var(--color-accent-soft-bg);
   color: var(--color-accent-soft-fg);

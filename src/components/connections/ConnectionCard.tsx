@@ -2,6 +2,7 @@ import cx from 'clsx';
 import React from 'react';
 
 import { ArrowDown, ArrowUp, X } from '~/components/shared/FeatherIcons';
+import { getGeositeIcon } from '~/components/shared/GroupIcons';
 import prettyBytes from '~/misc/pretty-bytes';
 import { formatElapsed, getDateFnsLocale } from '~/modules/connections/utils';
 import { FormattedConn } from '~/store/connections';
@@ -16,6 +17,7 @@ interface Props {
 
 const ConnectionCard = React.memo(function ConnectionCard({ conn, onDisconnect, onClick }: Props) {
   const timeAgo = formatElapsed(conn.start, getDateFnsLocale());
+  const RuleIcon = getGeositeIcon(conn.geosite);
   const busy = (conn.downloadSpeedCurr ?? 0) + (conn.uploadSpeedCurr ?? 0) > 0;
 
   return (
@@ -55,6 +57,11 @@ const ConnectionCard = React.memo(function ConnectionCard({ conn, onDisconnect, 
 
       <div className={s.row}>
         <div className={s.chain}>
+          {RuleIcon && (
+            <span className={s.ruleIcon} aria-hidden>
+              <RuleIcon size={12} />
+            </span>
+          )}
           <span className={s.rule}>{conn.rule}</span>
           <span className={s.arrow} aria-hidden>
             ›

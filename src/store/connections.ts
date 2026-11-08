@@ -17,6 +17,8 @@ export type FormattedConn = {
   /** Direct / Proxy / Reject */
   outboundType: string;
   rule: string;
+  /** 命中 GeoSite 规则时的站点集合名，用来配图标；其他规则为空 */
+  geosite: string;
   destinationPort: string;
   destinationIP: string;
   remoteDestination: string;

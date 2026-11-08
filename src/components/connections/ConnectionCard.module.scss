@@ -105,6 +105,12 @@
   color: var(--color-text-secondary);
 }
 
+.ruleIcon {
+  display: flex;
+  flex-shrink: 0;
+  margin-right: -2px;
+}
+
 .rule {
   overflow: hidden;
   text-overflow: ellipsis;
