@@ -24,6 +24,13 @@ const Collapsible = memo(({ children, isOpen }: { children: React.ReactNode; isO
     if (rootRef.current) rootRef.current.inert = !isOpen;
   }, [isOpen]);
 
+  // 没有过渡可等（首帧前或减弱动效）时 transitionend 不会来，收起就直接卸载
+  React.useEffect(() => {
+    if (isOpen) return;
+    const noTransition = !animated || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (noTransition) setHasContent(false);
+  }, [isOpen, animated]);
+
   const onTransitionEnd = React.useCallback(
     (e: React.TransitionEvent<HTMLDivElement>) => {
       // 内容里的子元素也会冒泡 transitionend 上来，只认自己的
