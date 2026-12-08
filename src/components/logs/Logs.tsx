@@ -2,6 +2,7 @@ import { useAtomValue, useSetAtom } from 'jotai';
 import * as React from 'react';
 
 import { ArrowDown, Search as SearchIcon, Subject } from '~/components/shared/FeatherIcons';
+import { LOG_LEVEL_ICONS } from '~/components/shared/LevelIcons';
 import { t } from '~/misc/i18n';
 import { useFilteredLogs, useLogsPage } from '~/modules/logs/hooks';
 import { LOG_TYPES } from '~/modules/logs/utils';
@@ -16,10 +17,12 @@ import { LogsHeader } from './LogsHeader';
 
 // 一屏最多几十行，但列表整体可以有几百行；memo 之后新日志进来只渲染新增的那一条
 const LogLine = React.memo(function LogLine({ time, payload, type }: Log) {
+  const Icon = LOG_LEVEL_ICONS[type];
   return (
     <div className={s.line}>
       <span className={s.time}>{time}</span>
       <span className={s.type} data-type={type}>
+        {Icon ? <Icon size={11} aria-hidden /> : null}
         {LOG_TYPES[type]}
       </span>
       <span className={s.payload}>{payload}</span>

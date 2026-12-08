@@ -7,6 +7,19 @@
   }
 }
 
+@keyframes overlayHide {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes contentHide {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
 @keyframes contentShow {
   from {
     opacity: 0;
@@ -26,7 +39,11 @@
   z-index: 1024;
 
   &[data-state='open'] {
-    animation: overlayShow 0.2s ease;
+    animation: overlayShow 0.25s var(--md-motion-standard);
+  }
+
+  &[data-state='closed'] {
+    animation: overlayHide 0.15s var(--md-motion-emphasized-accelerate);
   }
 }
 
@@ -48,6 +65,20 @@
   box-shadow: var(--md-sys-elevation-3);
 
   &[data-state='open'] {
-    animation: contentShow 0.2s ease;
+    animation: contentShow 0.35s var(--md-motion-emphasized-decelerate);
+  }
+
+  // Radix 会等退出动画播完再卸载
+  &[data-state='closed'] {
+    animation: contentHide 0.15s var(--md-motion-emphasized-accelerate);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .content {
+    &[data-state] {
+      animation: none;
+    }
   }
 }

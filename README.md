@@ -17,7 +17,8 @@ The site http://yacd.metacubex.one is served with HTTP not HTTPS is because many
 | hostname | Hostname of the clash backend API (usually the host part of `external-controller`) |
 | port     | Port of the clash backend API (usually the port part of `external-controller`)     |
 | secret   | Clash API secret (`secret` in your config.yaml)                                    |
-| theme    | UI color scheme (dark, light, auto)                                                |
+| theme    | UI color scheme (dark, light, black, auto)                                         |
+| accent   | Accent color (blue, purple, green, teal, orange, pink)                             |
 | title    | Custom title for the webpage (displayed in browser tab)                            |
 
 Relay nodes named `base{tag}` fold into `base` when it is present in the same visible list. Only a nonempty trailing `{tag}` enables folding.

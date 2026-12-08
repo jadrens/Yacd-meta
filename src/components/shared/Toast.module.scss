@@ -33,7 +33,7 @@
   box-shadow: var(--md-sys-elevation-3);
   font-size: 0.875rem;
   line-height: 20px;
-  animation: slide-in 0.18s ease-out;
+  animation: slide-in 0.3s var(--md-motion-emphasized-decelerate);
 
   @media (max-width: 768px) {
     max-width: none;

@@ -51,6 +51,9 @@
 
 .typeBadge {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 0.68rem;
   font-weight: 500;
   line-height: 1;
