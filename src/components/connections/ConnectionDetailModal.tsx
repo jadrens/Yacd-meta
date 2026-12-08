@@ -1,3 +1,4 @@
+import cx from 'clsx';
 import * as React from 'react';
 
 import { X } from '~/components/shared/FeatherIcons';
@@ -70,18 +71,53 @@ export default function ConnectionDetailModal({ conn, onRequestClose }: Props) {
     ];
   }, [conn]);
 
+  // 关闭时先播退出动画，播完再让父组件卸载；减弱动效时直接关
+  const [closing, setClosing] = React.useState(false);
+  const requestClose = React.useCallback(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) onRequestClose();
+    else setClosing(true);
+  }, [onRequestClose]);
+  const onAnimationEnd = (e: React.AnimationEvent<HTMLDivElement>) => {
+    if (closing && e.target === e.currentTarget) onRequestClose();
+  };
+
+  // 打开时焦点进弹窗，卸载时还给打开前的元素（行被虚拟列表回收了就算了）
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+  React.useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => {
+      if (prev?.isConnected) prev.focus();
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') requestClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [requestClose]);
+
   return (
     <>
-      <div className={s.overlay} onClick={onRequestClose} aria-hidden />
-      <div className={s.panel} role="dialog" aria-modal="true" aria-label={t('conn_details')}>
+      <div className={cx(s.overlay, { [s.closing]: closing })} onClick={requestClose} aria-hidden />
+      <div
+        className={cx(s.panel, { [s.closing]: closing })}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('conn_details')}
+        onAnimationEnd={onAnimationEnd}
+      >
         <div className={s.header}>
           <span className={s.headerTitle} title={conn?.host}>
             {conn?.host || t('conn_details')}
           </span>
           <button
             type="button"
+            ref={closeRef}
             className={s.headerClose}
-            onClick={onRequestClose}
+            onClick={requestClose}
             aria-label={t('close')}
           >
             <X size={15} />

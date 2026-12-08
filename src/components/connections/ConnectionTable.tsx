@@ -347,16 +347,6 @@ export default function ConnectionTable({
     if (detailId && !detailConn) setDetailId(null);
   }, [detailId, detailConn]);
 
-  // Esc 关闭详情
-  React.useEffect(() => {
-    if (!detailConn) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDetailId(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [detailConn]);
-
   const rowProps = React.useMemo<RowProps>(
     () => ({
       rows: data,

@@ -286,3 +286,11 @@
     display: none;
   }
 }
+
+// 大字号时五档还差几个像素：窄屏收一点段内边距
+@media (max-width: 480px) {
+  .segmentFit > button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
