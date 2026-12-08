@@ -105,6 +105,69 @@ function ToggleItem({
   );
 }
 
+const ARROW_STEPS: Record<string, number> = {
+  ArrowRight: 1,
+  ArrowDown: 1,
+  ArrowLeft: -1,
+  ArrowUp: -1,
+};
+
+/** 强调色单选组：和原生 radio 一样只占一个 Tab 位，方向键切换并选中 */
+function AccentSwatches({
+  accent,
+  onChange,
+}: {
+  accent: string;
+  onChange: (name: string) => void;
+}) {
+  const groupRef = React.useRef<HTMLDivElement>(null);
+  const current = Math.max(
+    0,
+    ACCENTS.findIndex((a) => a.name === accent),
+  );
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = ARROW_STEPS[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const next = (current + step + ACCENTS.length) % ACCENTS.length;
+    onChange(ACCENTS[next].name);
+    groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus();
+  };
+
+  return (
+    // 焦点落在选中的那个 radio 上（roving tabindex），组本身不需要可聚焦
+    // oxlint-disable-next-line jsx-a11y/interactive-supports-focus
+    <div
+      ref={groupRef}
+      className={s0.swatches}
+      role="radiogroup"
+      aria-label={t('accent_color')}
+      onKeyDown={onKeyDown}
+    >
+      {ACCENTS.map(({ name, color }, i) => {
+        const selected = accent === name;
+        return (
+          <button
+            key={name}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            tabIndex={i === current ? 0 : -1}
+            aria-label={t(`accent_${name}`)}
+            title={t(`accent_${name}`)}
+            className={cx(s0.swatch, { [s0.swatchSelected]: selected })}
+            style={{ '--swatch': color } as React.CSSProperties}
+            onClick={() => onChange(name)}
+          >
+            <MdCheck size={18} className={s0.swatchCheck} aria-hidden />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 type Props = {
   dispatch: DispatchFn;
   configs: ClashGeneralConfig;
@@ -254,26 +317,7 @@ export default function Config({ dispatch, configs, apiConfig, theme, accent }: 
             </div>
             <div>
               <div className={s0.label}>{t('accent_color')}</div>
-              <div className={s0.swatches} role="radiogroup" aria-label={t('accent_color')}>
-                {ACCENTS.map(({ name, color }) => {
-                  const selected = accent === name;
-                  return (
-                    <button
-                      key={name}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      aria-label={t(`accent_${name}`)}
-                      title={t(`accent_${name}`)}
-                      className={cx(s0.swatch, { [s0.swatchSelected]: selected })}
-                      style={{ '--swatch': color } as React.CSSProperties}
-                      onClick={() => dispatch(switchAccent(name))}
-                    >
-                      <MdCheck size={18} className={s0.swatchCheck} aria-hidden />
-                    </button>
-                  );
-                })}
-              </div>
+              <AccentSwatches accent={accent} onChange={(name) => dispatch(switchAccent(name))} />
             </div>
           </div>
         </div>
