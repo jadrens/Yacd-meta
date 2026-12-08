@@ -3,7 +3,7 @@ import * as React from 'react';
 
 import Collapsible from '~/components/shared/Collapsible';
 import { ChevronUp, Crosshair, Search, X } from '~/components/shared/FeatherIcons';
-import { getGroupIcon } from '~/components/shared/GroupIcons';
+import { GroupIcon, hasLeadingEmoji } from '~/components/shared/GroupIcons';
 import { useVersion } from '~/hooks/useVersion';
 import { t } from '~/misc/i18n';
 import {
@@ -94,7 +94,8 @@ export const ProxyGroup = memo(function ProxyGroup({
   const nowLatencyColor = getLatencyColor(nowLatency?.number, httpsLatencyTest);
 
   const version = useVersion(apiConfig);
-  const GroupIcon = getGroupIcon(name);
+  const iconSrc = group?.icon || undefined;
+  const showIcon = Boolean(iconSrc) || !hasLeadingEmoji(label ?? name);
 
   const isSelectable = useMemo(
     () => ['Selector', version.meta && 'Fallback', version.meta && 'URLTest'].includes(type),
@@ -206,7 +207,9 @@ export const ProxyGroup = memo(function ProxyGroup({
       <ProxyCardHeader
         name={name}
         label={label}
-        icon={GroupIcon ? <GroupIcon size={15} /> : undefined}
+        icon={
+          showIcon ? <GroupIcon key={iconSrc} name={name} src={iconSrc} size={15} /> : undefined
+        }
         type={type}
         isOpen={effectiveIsOpen}
         toggle={toggle}
