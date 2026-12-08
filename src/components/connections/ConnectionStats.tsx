@@ -42,7 +42,7 @@ function Stat({
         <span className={s.icon} aria-hidden>
           {icon}
         </span>
-        {label}
+        <span className={s.labelText}>{label}</span>
       </span>
       <div className={s.valueRow}>
         <span

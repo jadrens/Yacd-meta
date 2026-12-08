@@ -50,6 +50,12 @@
   }
 }
 
+.labelText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .icon {
   display: inline-flex;
   flex-shrink: 0;

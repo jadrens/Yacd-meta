@@ -95,7 +95,7 @@ export default function ConnectionSettingsModal({
       <div className={s.body}>
         <div className={s.row}>
           <span className={s.rowLabel}>{t('hide_conn_regex')}</span>
-          <div className={s.rowControl}>
+          <div className={cx(s.rowControl, s.rowControlInput)}>
             <input
               type="text"
               className={s.textInput}
