@@ -2,7 +2,7 @@ import { DragDropContext, Draggable, Droppable, DropResult } from '@hello-pangea
 import cx from 'clsx';
 import * as React from 'react';
 
-import { Menu, Trash2, X } from '~/components/shared/FeatherIcons';
+import { Menu, Plus, Trash2, X } from '~/components/shared/FeatherIcons';
 import Modal from '~/components/shared/Modal';
 import Switch from '~/components/shared/SwitchThemed';
 import { t } from '~/misc/i18n';
@@ -190,7 +190,7 @@ export default function ConnectionSettingsModal({
                   >
                     <span className={s.itemLabel}>{t(column.labelKey)}</span>
                     <span className={s.addSign} aria-hidden>
-                      ＋
+                      <Plus size={14} />
                     </span>
                   </button>
                 ))}

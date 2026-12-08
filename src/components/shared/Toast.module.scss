@@ -12,8 +12,8 @@
   @media (max-width: 768px) {
     right: 10px;
     left: 10px;
-    // 让出底部导航栏（约 64px）和 iOS 底部安全区
-    bottom: calc(74px + env(safe-area-inset-bottom));
+    // 让出底部导航栏（80px）和 iOS 底部安全区
+    bottom: calc(96px + env(safe-area-inset-bottom));
     align-items: stretch;
   }
 }
@@ -21,17 +21,18 @@
 .toast {
   pointer-events: auto;
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  max-width: 420px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--color-card);
-  border: 1px solid var(--color-card-border);
-  box-shadow: var(--shadow-popover);
-  color: var(--color-text);
-  font-size: 0.9rem;
-  line-height: 1.45;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  max-width: 560px;
+  padding: 14px 12px 14px 16px;
+  border-radius: var(--md-sys-shape-xs);
+  // M3 snackbar：反色表面
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  box-shadow: var(--md-sys-elevation-3);
+  font-size: 0.875rem;
+  line-height: 20px;
   animation: slide-in 0.18s ease-out;
 
   @media (max-width: 768px) {
@@ -42,19 +43,27 @@
 .icon {
   flex-shrink: 0;
   display: flex;
-  padding-top: 1px;
 }
 
 .success .icon {
-  color: var(--color-success);
+  color: #6dd58c;
 }
 
+// 反色表面上的状态色：浅色主题下底是深色，得用深色主题那一档
 .error .icon {
-  color: var(--color-danger);
+  color: #f2b8b5;
+}
+
+:root[data-theme='dark'] .success .icon {
+  color: #146c2e;
+}
+
+:root[data-theme='dark'] .error .icon {
+  color: #b3261e;
 }
 
 .info .icon {
-  color: var(--color-focus-blue);
+  color: var(--md-sys-color-inverse-on-surface);
 }
 
 .message {
@@ -69,10 +78,12 @@
   border: 0;
   background: none;
   cursor: pointer;
-  color: var(--color-text-secondary);
+  color: var(--md-sys-color-inverse-on-surface);
+  padding: 4px;
+  border-radius: var(--md-sys-shape-full);
 
   &:hover {
-    color: var(--color-text-highlight);
+    background: color-mix(in srgb, var(--md-sys-color-inverse-on-surface) 8%, transparent);
   }
 }
 

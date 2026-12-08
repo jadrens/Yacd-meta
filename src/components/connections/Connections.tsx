@@ -20,11 +20,13 @@ import {
 import { ClashAPIConfig } from '~/types';
 
 import s from './Connections.module.scss';
-import ConnectionSettingsModal from './ConnectionSettingsModal';
 import { ConnectionsHeader, ConnTabKey } from './ConnectionsHeader';
 import { ConnectionStats } from './ConnectionStats';
 import ConnectionTable from './ConnectionTable';
 import ModalCloseAllConnections from './ModalCloseAllConnections';
+
+// 设置弹窗带着拖拽库，第一次打开时再加载
+const ConnectionSettingsModal = React.lazy(() => import('./ConnectionSettingsModal'));
 
 const { useCallback, useState } = React;
 
@@ -35,6 +37,8 @@ type Props = {
 export default function Connections({ apiConfig }: Props) {
   const [activeTab, setActiveTab] = useState<ConnTabKey>('active');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [hasOpenedSettings, setHasOpenedSettings] = useState(false);
+  if (isSettingsOpen && !hasOpenedSettings) setHasOpenedSettings(true);
 
   const { sourceMap, setSourceMap } = useSourceMapState();
   const { settings, updateSettings } = useConnectionSettings();
@@ -143,20 +147,24 @@ export default function Connections({ apiConfig }: Props) {
         primaryButtonOnTap={handleCloseFiltered}
         onRequestClose={() => setIsCloseFilteredModalOpen(false)}
       />
-      <ConnectionSettingsModal
-        isOpen={isSettingsOpen}
-        onRequestClose={() => setIsSettingsOpen(false)}
-        settings={settings}
-        updateSettings={updateSettings}
-        visibleColumns={visibleColumns}
-        availableColumns={availableColumns}
-        addColumn={addColumn}
-        removeColumn={removeColumn}
-        reorderColumns={reorderColumns}
-        resetColumns={resetColumns}
-        sourceMap={sourceMap}
-        setSourceMap={setSourceMap}
-      />
+      {hasOpenedSettings ? (
+        <React.Suspense fallback={null}>
+          <ConnectionSettingsModal
+            isOpen={isSettingsOpen}
+            onRequestClose={() => setIsSettingsOpen(false)}
+            settings={settings}
+            updateSettings={updateSettings}
+            visibleColumns={visibleColumns}
+            availableColumns={availableColumns}
+            addColumn={addColumn}
+            removeColumn={removeColumn}
+            reorderColumns={reorderColumns}
+            resetColumns={resetColumns}
+            sourceMap={sourceMap}
+            setSourceMap={setSourceMap}
+          />
+        </React.Suspense>
+      ) : null}
     </div>
   );
 }

@@ -7,7 +7,7 @@
   max-width: calc(100vw - 48px);
   max-height: calc(100vh - 64px);
   padding: 0;
-  border-radius: 18px;
+  border-radius: var(--md-sys-shape-xl);
   overflow: hidden;
 
   // Modal 默认用 translate(-50%,-50%) 居中，而带 transform/translate 的祖先会成为
@@ -350,10 +350,10 @@
   height: 36px;
   margin-left: auto;
   padding: 0 20px;
-  border-radius: 10px;
+  border-radius: var(--md-sys-shape-full);
   border: none;
   background: var(--color-focus-blue);
-  color: #fff;
+  color: var(--color-on-primary);
   font: inherit;
   font-size: 0.8rem;
   font-weight: 500;

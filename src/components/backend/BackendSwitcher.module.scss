@@ -2,20 +2,19 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  margin: 0 8px 8px;
 
   @media (max-width: 768px) {
-    margin: 0 0 8px;
+    padding: 8px 12px 0;
   }
 }
 
 .select {
   flex: 1;
   min-width: 0;
-  height: 32px;
+  height: 40px;
   font-size: 0.8em;
-  padding-left: 8px;
-  padding-right: 22px;
+  padding-left: 12px;
+  padding-right: 24px;
   background-position: right 8px center;
   text-overflow: ellipsis;
 }
@@ -25,17 +24,18 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 28px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--md-sys-shape-full);
   background: transparent;
   color: var(--color-icon);
   cursor: pointer;
+  transition: background-color 0.2s var(--md-motion-standard);
 
   &:hover {
-    background-color: rgba(176, 206, 255, 0.221);
-    color: var(--color-focus-blue);
+    background-color: var(--color-hover-soft);
+    color: var(--md-sys-color-on-surface);
   }
 }

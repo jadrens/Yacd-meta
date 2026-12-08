@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { HashRouter, Navigate, Route, RouteObject, Routes, useRoutes } from 'react-router-dom';
 
 import SideBar from '~/app/SideBar';
@@ -6,14 +6,16 @@ import { Head } from '~/components/shared/Head';
 import Loading from '~/components/shared/Loading';
 
 import styles from '../App.module.scss';
-import BackendPage from '../pages/BackendPage';
-import ConfigPage from '../pages/ConfigPage';
-import ConnectionsPage from '../pages/ConnectionsPage';
-import LogsPage from '../pages/LogsPage';
 import ProxiesPage from '../pages/ProxiesPage';
-import StyleGuidePage from '../pages/StyleGuidePage';
 
 import APIDiscoveryContainer from './APIDiscoveryContainer';
+
+// 代理页是落地页，跟主包一起走；其余页面按路由拆包，首屏不用解析它们
+const BackendPage = lazy(() => import('../pages/BackendPage'));
+const ConfigPage = lazy(() => import('../pages/ConfigPage'));
+const ConnectionsPage = lazy(() => import('../pages/ConnectionsPage'));
+const LogsPage = lazy(() => import('../pages/LogsPage'));
+const StyleGuidePage = lazy(() => import('../pages/StyleGuidePage'));
 
 const routes = [
   { path: '/', element: <Navigate to="/proxies" replace /> },
