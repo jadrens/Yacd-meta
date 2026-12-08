@@ -54,11 +54,13 @@
   color: #f2b8b5;
 }
 
-:root[data-theme='dark'] .success .icon {
+:root[data-theme='dark'] .success .icon,
+:root[data-theme='black'] .success .icon {
   color: #146c2e;
 }
 
-:root[data-theme='dark'] .error .icon {
+:root[data-theme='dark'] .error .icon,
+:root[data-theme='black'] .error .icon {
   color: #b3261e;
 }
 

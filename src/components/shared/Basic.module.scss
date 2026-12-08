@@ -35,7 +35,8 @@
   }
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+:root[data-theme='black'] {
   @include dark;
   color-scheme: dark;
 }
