@@ -68,6 +68,23 @@
   align-items: flex-start;
 }
 
+// 名字前的组图标 / 国旗：和名字第一行垂直居中，名字折行时图标留在第一行
+.nameWrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nameIcon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 1.5em;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
 .proxyName {
   font-size: 0.82rem;
   font-weight: 500;

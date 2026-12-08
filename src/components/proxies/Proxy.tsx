@@ -1,6 +1,8 @@
 import cx from 'clsx';
 import * as React from 'react';
 
+import { getRegionIcon, GroupIcon, hasLeadingEmoji } from '~/components/shared/GroupIcons';
+import { PROXY_TYPE_ICONS } from '~/components/shared/ProxyTypeIcons';
 import { t } from '~/misc/i18n';
 import { keyCodes } from '~/misc/keycode';
 import { ProxyItem } from '~/store/types';
@@ -131,6 +133,38 @@ export function formatProxyType(t: string) {
   return t;
 }
 
+/**
+ * 节点卡片名字前的图标：组用组图标（含配置里的 icon），普通节点只在名字里认出地区时给国旗；
+ * 名字自带 emoji 就不重复
+ */
+export function ProxyNameIcon({ name, proxy }: { name: string; proxy?: ProxyItem }) {
+  const src = proxy?.icon || undefined;
+  if (!src && hasLeadingEmoji(name)) return null;
+  if (proxy?.all) {
+    return (
+      <span className={s0.nameIcon} aria-hidden>
+        <GroupIcon key={src} name={name} src={src} size={14} />
+      </span>
+    );
+  }
+  const Region = getRegionIcon(name);
+  return Region ? (
+    <span className={s0.nameIcon} aria-hidden>
+      <Region size={14} />
+    </span>
+  ) : null;
+}
+
+export function ProxyTypeLabel({ type }: { type: string }) {
+  const Icon = PROXY_TYPE_ICONS[type];
+  return (
+    <>
+      {Icon ? <Icon size={12} aria-hidden /> : null}
+      {formatProxyType(type)}
+    </>
+  );
+}
+
 function formatUdpType(udp: boolean, xudp?: boolean) {
   if (!udp) return '';
   return xudp ? 'XUDP' : 'UDP';
@@ -223,15 +257,18 @@ export const Proxy = memo(function Proxy({
       aria-current={now || undefined}
     >
       <div className={s0.topRow}>
-        <span className={s0.proxyName} title={name}>
-          {baseName && name.startsWith(baseName) ? (
-            <>
-              <span className={s0.dimmed}>{baseName}</span>
-              {name.slice(baseName.length)}
-            </>
-          ) : (
-            name
-          )}
+        <span className={s0.nameWrap}>
+          <ProxyNameIcon name={baseName ?? name} proxy={proxy} />
+          <span className={s0.proxyName} title={name}>
+            {baseName && name.startsWith(baseName) ? (
+              <>
+                <span className={s0.dimmed}>{baseName}</span>
+                {name.slice(baseName.length)}
+              </>
+            ) : (
+              name
+            )}
+          </span>
         </span>
         {udpLabel ? <span className={s0.udpBadge}>{udpLabel}</span> : null}
       </div>
@@ -243,7 +280,7 @@ export const Proxy = memo(function Proxy({
           </span>
         ) : (
           <span className={s0.proxyType}>
-            {formatProxyType(proxy.type)}
+            <ProxyTypeLabel type={proxy.type} />
             {proxy.tfo ? <TfoIcon /> : null}
           </span>
         )}
