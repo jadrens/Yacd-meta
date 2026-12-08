@@ -127,6 +127,8 @@ function AccentSwatches({
   );
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    // Alt+← / → 是浏览器的后退前进，带修饰键的方向键都留给浏览器
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const step = ARROW_STEPS[e.key];
     if (!step) return;
     e.preventDefault();
