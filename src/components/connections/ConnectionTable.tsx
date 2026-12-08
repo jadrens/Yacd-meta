@@ -2,7 +2,14 @@ import cx from 'clsx';
 import * as React from 'react';
 import { RowComponentProps, List as VirtualList } from 'react-window';
 
-import { ArrowDown, ArrowUp, ChevronDown, Sliders, X } from '~/components/shared/FeatherIcons';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  Inbox,
+  Sliders,
+  X,
+} from '~/components/shared/FeatherIcons';
 import { getGeositeIcon } from '~/components/shared/GroupIcons';
 import { t } from '~/misc/i18n';
 import prettyBytes from '~/misc/pretty-bytes';
@@ -479,6 +486,9 @@ export default function ConnectionTable({
         <div className={s.listWrap}>
           {empty ? (
             <div className={s.empty}>
+              <span className={s.emptyIcon} aria-hidden>
+                <Inbox size={40} />
+              </span>
               <span className={s.emptyTitle}>{t('conn_empty_title')}</span>
               <span className={s.emptyHint}>{t('conn_empty_hint')}</span>
             </div>

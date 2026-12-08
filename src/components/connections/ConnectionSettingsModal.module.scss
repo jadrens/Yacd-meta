@@ -28,6 +28,9 @@
 }
 
 .headerTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-text-highlight);
@@ -117,6 +120,9 @@
 }
 
 .sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.85rem;
   font-weight: 500;
   color: var(--color-text-highlight);

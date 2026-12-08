@@ -2,7 +2,7 @@ import { DragDropContext, Draggable, Droppable, DropResult } from '@hello-pangea
 import cx from 'clsx';
 import * as React from 'react';
 
-import { Menu, Plus, Trash2, X } from '~/components/shared/FeatherIcons';
+import { Columns, Label, Menu, Plus, Sliders, Trash2, X } from '~/components/shared/FeatherIcons';
 import Modal from '~/components/shared/Modal';
 import Switch from '~/components/shared/SwitchThemed';
 import { t } from '~/misc/i18n';
@@ -78,7 +78,10 @@ export default function ConnectionSettingsModal({
       className={s.modal}
     >
       <div className={s.header}>
-        <span className={s.headerTitle}>{t('conn_settings')}</span>
+        <span className={s.headerTitle}>
+          <Sliders size={20} aria-hidden />
+          {t('conn_settings')}
+        </span>
         <button
           type="button"
           className={s.headerClose}
@@ -123,7 +126,10 @@ export default function ConnectionSettingsModal({
         />
 
         <section className={s.section}>
-          <span className={s.sectionTitle}>{t('custom_columns')}</span>
+          <span className={s.sectionTitle}>
+            <Columns size={16} aria-hidden />
+            {t('custom_columns')}
+          </span>
           <div className={s.columnsGrid}>
             <div className={s.columnsPane}>
               <div className={s.paneHead}>
@@ -203,7 +209,10 @@ export default function ConnectionSettingsModal({
         </section>
 
         <section className={s.section}>
-          <span className={s.sectionTitle}>{t('client_tag')}</span>
+          <span className={s.sectionTitle}>
+            <Label size={16} aria-hidden />
+            {t('client_tag')}
+          </span>
           <span className={s.sectionHint}>{t('sourceip_tip')}</span>
           <div className={s.tagList}>
             {sourceMap.map((item, index) => (

@@ -57,10 +57,12 @@ export function HeaderTab({
   active,
   label,
   count,
+  icon,
   onClick,
 }: {
   active: boolean;
   label: string;
+  icon?: React.ReactNode;
   /** 省略则不显示计数 */
   count?: number;
   onClick: () => void;
@@ -73,6 +75,11 @@ export function HeaderTab({
       className={cx(s.tab, { [s.tabActive]: active })}
       onClick={onClick}
     >
+      {icon ? (
+        <span className={s.tabIcon} aria-hidden>
+          {icon}
+        </span>
+      ) : null}
       {label}
       {typeof count === 'number' ? <span className={s.tabCount}>{formatQty(count)}</span> : null}
     </button>

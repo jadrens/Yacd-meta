@@ -8,6 +8,9 @@
 }
 
 .sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font-size: 0.7rem;
   font-weight: 600;

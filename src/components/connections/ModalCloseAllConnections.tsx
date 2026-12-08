@@ -1,6 +1,7 @@
 import React from 'react';
 
 import Button from '~/components/shared/Button';
+import { X } from '~/components/shared/FeatherIcons';
 import Modal from '~/components/shared/Modal';
 import { t } from '~/misc/i18n';
 
@@ -38,7 +39,7 @@ export default function Comp({
     >
       <p>{t(confirm)}</p>
       <div className={s.btngrp}>
-        <Button onClick={primaryButtonOnTap} ref={primaryButtonRef}>
+        <Button start={<X size={16} />} onClick={primaryButtonOnTap} ref={primaryButtonRef}>
           {t('close_all_confirm_yes')}
         </Button>
         <div style={{ width: 20 }} />

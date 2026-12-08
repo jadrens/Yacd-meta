@@ -2,7 +2,17 @@ import cx from 'clsx';
 import * as React from 'react';
 
 import Button from '~/components/shared/Button';
-import { AlertCircle, CheckCircle, Eye, EyeOff } from '~/components/shared/FeatherIcons';
+import {
+  AlertCircle,
+  Check,
+  CheckCircle,
+  Eye,
+  EyeOff,
+  NetworkCheck,
+  Plus,
+  Server,
+  X,
+} from '~/components/shared/FeatherIcons';
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
 import SvgYacd from '~/components/shared/SvgYacd';
 import { useToggle } from '~/hooks/basic';
@@ -190,21 +200,34 @@ export default function APIConfig({
           <div className={s.buttons}>
             <Button
               kind="minimal"
+              start={<NetworkCheck size={16} />}
               label={t('test_connection')}
               onClick={onTest}
               isLoading={isTesting}
             />
             {editing ? (
-              <Button kind="minimal" label={t('cancel_edit')} onClick={cancelEdit} />
+              <Button
+                kind="minimal"
+                start={<X size={16} />}
+                label={t('cancel_edit')}
+                onClick={cancelEdit}
+              />
             ) : null}
-            <Button label={editing ? t('save_backend') : t('add_backend')} onClick={onConfirm} />
+            <Button
+              start={editing ? <Check size={16} /> : <Plus size={16} />}
+              label={editing ? t('save_backend') : t('add_backend')}
+              onClick={onConfirm}
+            />
           </div>
         </div>
       </section>
 
       <section className={s.saved}>
         <div className={s.savedHeader}>
-          <h2 className={s.savedTitle}>{t('saved_backends')}</h2>
+          <h2 className={s.savedTitle}>
+            <Server size={16} aria-hidden />
+            {t('saved_backends')}
+          </h2>
           {apiConfigs.length > 0 ? <span className={s.count}>{apiConfigs.length}</span> : null}
         </div>
         {apiConfigs.length > 0 ? (

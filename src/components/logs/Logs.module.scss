@@ -184,6 +184,12 @@
   height: 100%;
 }
 
+.emptyIcon {
+  display: inline-flex;
+  margin-bottom: 4px;
+  color: var(--md-sys-color-outline);
+}
+
 .emptyTitle {
   font-size: 0.88rem;
   color: var(--color-text);
