@@ -280,9 +280,9 @@
   }
 }
 
-// 手机上五档的日志级别放不下所有图标：只给选中的那一档留图标
+// 手机上五档的日志级别连一个图标都放不下（大字号时更明显），窄屏只留文字
 @media (max-width: 480px) {
-  [aria-checked='false'] > .segLabel > svg {
+  .segLabel > svg {
     display: none;
   }
 }
