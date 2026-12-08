@@ -2,7 +2,8 @@ import cx from 'clsx';
 import * as React from 'react';
 
 import { t } from '~/misc/i18n';
-import { getProxyLatency, groupDialerVariants } from '~/modules/proxies/utils';
+import { groupRelayVariants } from '~/modules/proxies/relay-names';
+import { getProxyLatency } from '~/modules/proxies/utils';
 import { DelayMapping, ProxiesMapping, ProxyItem } from '~/store/types';
 
 import { Proxy } from './Proxy';
@@ -32,7 +33,7 @@ function proxyOrPlaceholder(proxies: ProxiesMapping, name: string): ProxyItem {
   );
 }
 
-/** 详细列表的格子：dialer-proxy 变体收进基础节点，合成一个点开弹面板的菜单节点 */
+/** 详细列表的格子：末尾带 {标记} 的变体收进基础节点，合成一个点开弹面板的菜单节点 */
 function ProxyEntries({
   names,
   proxies,
@@ -43,7 +44,7 @@ function ProxyEntries({
   isSelectable,
   itemOnTapCallback,
 }: Omit<ProxyListProps, 'all'> & { names: string[] }) {
-  const entries = React.useMemo(() => groupDialerVariants(names, proxies), [names, proxies]);
+  const entries = React.useMemo(() => groupRelayVariants(names), [names]);
   const getProxy = React.useCallback(
     (name: string) => proxyOrPlaceholder(proxies, name),
     [proxies],
@@ -51,12 +52,13 @@ function ProxyEntries({
 
   return (
     <>
-      {entries.map(({ name, variants }) =>
+      {entries.map(({ name, variants, hasBase }) =>
         variants.length > 0 ? (
           <ProxyMenu
             key={name}
             name={name}
             variants={variants}
+            hasBase={hasBase}
             proxies={proxies}
             delay={delay}
             httpsLatencyTest={httpsLatencyTest}

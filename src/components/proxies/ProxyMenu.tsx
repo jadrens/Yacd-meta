@@ -18,6 +18,7 @@ type Props = {
   /** 基础节点名 */
   name: string;
   variants: string[];
+  hasBase?: boolean;
   proxies: ProxiesMapping;
   delay: DelayMapping;
   httpsLatencyTest: boolean;
@@ -29,13 +30,14 @@ type Props = {
 };
 
 /**
- * 基础节点和它的 dialer-proxy 变体合成的「菜单节点」。点它不选中基础节点，
+ * 基础节点和它的 {标记} 中继变体合成的「菜单节点」。点它不选中基础节点，
  * 而是在原地弹出一个小面板，基础节点和各变体在面板里各自选中、测速。
  * 长按 / 右键菜单卡片：选中了某个成员就只测它，否则一次测完所有成员；卡片上只显示当前选中成员（如果在这个菜单里）的延迟。
  */
 export const ProxyMenu = memo(function ProxyMenu({
   name,
   variants,
+  hasBase = true,
   proxies,
   delay,
   httpsLatencyTest,
@@ -49,16 +51,18 @@ export const ProxyMenu = memo(function ProxyMenu({
   const open = useCallback(() => setIsOpen((x) => !x), []);
   const close = useCallback(() => setIsOpen(false), []);
 
-  const members = [name, ...variants];
+  const members = React.useMemo(
+    () => (hasBase ? [name, ...variants] : variants),
+    [hasBase, name, variants],
+  );
   const nowMember = now && members.includes(now) ? now : undefined;
   const nowLatency = nowMember ? getProxyLatency(proxies, delay, nowMember)?.number : undefined;
   const hasLatency = typeof nowLatency === 'number' && nowLatency > 0;
   const nowDialer = nowMember && nowMember !== name ? proxies[nowMember]?.['dialer-proxy'] : '';
-  const base = getProxy(name);
-  // 选中的是变体时，把它比基础节点多出来的后缀（foo_vhk 的 vhk）单独拎出来标在卡片上。
+  const base = getProxy(hasBase ? name : (nowMember ?? variants[0]));
+  // 选中的是变体时，把它比基础节点多出来的后缀（foo{vhk} 的 {vhk}）单独拎出来标在卡片上。
   // 不拼进名字里：名字会被省略号截断，后缀恰好在最末尾，最容易被吃掉
-  const nowSuffix =
-    nowMember && nowMember !== name ? nowMember.slice(name.length).replace(/^_/, '') : '';
+  const nowSuffix = nowMember && nowMember !== name ? nowMember.slice(name.length) : '';
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -81,11 +85,11 @@ export const ProxyMenu = memo(function ProxyMenu({
 
   // 已选中某个成员时只测它，卡片上显示的也只有它的延迟；没选中才全测
   const testMembers = useCallback(() => {
-    for (const member of nowMember ? [nowMember] : [name, ...variants]) {
+    for (const member of nowMember ? [nowMember] : members) {
       if (delay[member]?.testing) continue;
       onTestLatency(member, getProxy(member).providerName);
     }
-  }, [nowMember, name, variants, delay, onTestLatency, getProxy]);
+  }, [nowMember, members, delay, onTestLatency, getProxy]);
   const pressHandlers = useLongPress(testMembers, open);
 
   const trigger = (
@@ -98,7 +102,7 @@ export const ProxyMenu = memo(function ProxyMenu({
       aria-haspopup="dialog"
       aria-expanded={isOpen}
       aria-current={nowMember ? true : undefined}
-      title={t('dialer_menu_tip', { n: variants.length })}
+      title={t('relay_menu_tip', { n: variants.length })}
     >
       <div className={s0.topRow}>
         <span className={s0.proxyName} title={nowMember ?? name}>
@@ -110,7 +114,8 @@ export const ProxyMenu = memo(function ProxyMenu({
           </span>
         ) : null}
         <span className={s0.menuBadge}>
-          +{variants.length}
+          {hasBase ? '+' : ''}
+          {variants.length}
           <ChevronDown size={11} />
         </span>
       </div>
@@ -172,6 +177,6 @@ function sameMenuProps(prev: Props, next: Props) {
     if (prev.variants.some((v, i) => v !== next.variants[i])) return false;
   }
   if (prev.delay === next.delay) return true;
-  if (prev.delay[next.name] !== next.delay[next.name]) return false;
+  if ((next.hasBase ?? true) && prev.delay[next.name] !== next.delay[next.name]) return false;
   return next.variants.every((v) => prev.delay[v] === next.delay[v]);
 }

@@ -399,7 +399,7 @@ export function useFilteredAndSorted(
       effectiveSegments,
       proxySortBy,
     );
-    // 内容没变就沿用上一份数组：下游 groupDialerVariants 和几百个节点卡片的 memo 都认引用
+    // 内容没变就沿用上一份数组：下游 groupRelayVariants 和几百个节点卡片的 memo 都认引用
     if (sameNames(prev.current, next)) return prev.current;
     prev.current = next;
     return next;

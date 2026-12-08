@@ -48,7 +48,7 @@ export const data = {
   update_proxy_provider: 'Update this provider',
   node_qty: '{{n}} nodes',
   dialer_via: 'Dials through {{name}}',
-  dialer_menu_tip: '{{n}} dialer-proxy variants — click to pick',
+  relay_menu_tip: '{{n}} relay variants — click to pick',
   sort_natural: 'Default',
   sort_name: 'Name',
   secs: '{{n}}s',

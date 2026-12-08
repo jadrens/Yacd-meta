@@ -1,3 +1,5 @@
+> 项目关系、节点配置与当前维护流程先见 [Proxy 总入口](../../proxy/README.md)。
+
 [中文](./README_CN.md)
 
 > Yet Another [Clash](https://github.com/yaling888/clash) [Dashboard](https://github.com/yaling888/clash-dashboard)
@@ -17,6 +19,8 @@ The site http://yacd.metacubex.one is served with HTTP not HTTPS is because many
 | secret   | Clash API secret (`secret` in your config.yaml)                                    |
 | theme    | UI color scheme (dark, light, auto)                                                |
 | title    | Custom title for the webpage (displayed in browser tab)                            |
+
+Relay nodes named `base{tag}` fold into `base` when it is present in the same visible list. Only a nonempty trailing `{tag}` enables folding.
 
 ## Development
 

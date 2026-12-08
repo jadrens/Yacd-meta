@@ -201,48 +201,6 @@ export function groupIntoDrawers(groupNames: string[]): GroupListEntry[] {
   return entries;
 }
 
-/** 一个基础节点，连同经中转出来的变体（如 foo_vhk、foo_vjp、foo_vhk1u） */
-export type DialerGroupedEntry = { name: string; variants: string[] };
-
-/**
- * 服务端中转条目的后缀：foo_vhk1u = foo 经 hkal1 的 hy2 入口转发（u = hy2，t = anytls）。
- * 这类条目没有 dialer-proxy，只能按名字认。凡是 _v + 字母（可带编号和协议字母）都算中转，
- * 生成器 transit.py 的 RELAY_SUFFIXES 加了新入口也不用改这里。
- */
-const RELAY_SUFFIX = /^v[a-z]+\d*[a-z]?$/i;
-
-const isVariant = (name: string, proxies: ProxiesMapping) =>
-  Boolean(proxies[name]?.['dialer-proxy']) ||
-  RELAY_SUFFIX.test(name.slice(name.lastIndexOf('_') + 1));
-
-/**
- * 把「基础节点名 + _后缀」的变体（配了 dialer-proxy，或是服务端中转后缀）并到它的基础节点下面。
- * 只有基础节点也在同一份列表里时才合并，否则（比如被搜索或隐藏不可用过滤掉了）
- * 变体照常单独出现。顺序跟着基础节点走。
- */
-export function groupDialerVariants(
-  names: string[],
-  proxies: ProxiesMapping,
-): DialerGroupedEntry[] {
-  const present = new Set(names);
-  const baseOf = new Map<string, string>();
-  for (const name of names) {
-    const cut = name.lastIndexOf('_');
-    if (cut <= 0 || !isVariant(name, proxies)) continue;
-    const base = name.slice(0, cut);
-    if (present.has(base) && !isVariant(base, proxies)) baseOf.set(name, base);
-  }
-  if (baseOf.size === 0) return names.map((name) => ({ name, variants: [] }));
-
-  const entries = new Map<string, DialerGroupedEntry>();
-  for (const name of names) {
-    if (baseOf.has(name)) continue;
-    entries.set(name, { name, variants: [] });
-  }
-  for (const [variant, base] of baseOf) entries.get(base)!.variants.push(variant);
-  return Array.from(entries.values());
-}
-
 /** provider 的 proxies 从对象数组摊成名字数组，节点本身并进全局 mapping 并记下出处 */
 export function formatProxyProviders(providersInput: Record<string, ProxyProvider>): {
   providers: FormattedProxyProvider[];
