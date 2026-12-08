@@ -32,6 +32,9 @@ const Collapsible = memo(({ children, isOpen }: { children: React.ReactNode; isO
       className={cx(s.root, { [s.open]: isOpen, [s.animated]: animated })}
       onTransitionEnd={onTransitionEnd}
       aria-hidden={!isOpen}
+      // 减弱动效时没有 transitionend，内容不会卸载；inert 保证收起后 Tab 进不去，
+      // 内层展开的组用 visibility: visible 也盖不过它
+      inert={!isOpen}
     >
       <div className={s.inner}>{hasContent ? children : null}</div>
     </div>
