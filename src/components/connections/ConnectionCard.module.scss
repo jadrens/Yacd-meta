@@ -5,7 +5,7 @@
   height: 112px;
   margin-bottom: 8px;
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: var(--md-sys-shape-md);
   background: var(--color-card);
   border: 1px solid var(--color-card-border);
   box-shadow: var(--shadow-card);

@@ -4,8 +4,7 @@
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: rgba(15, 23, 42, 0.32);
-  backdrop-filter: blur(3px) saturate(0.9);
+  background: rgba(0, 0, 0, 0.32);
   animation: overlayFade 0.18s ease;
 }
 
@@ -19,7 +18,7 @@
   flex-direction: column;
   width: min(560px, calc(100% - 32px));
   max-height: calc(100% - 32px);
-  border-radius: 18px;
+  border-radius: var(--md-sys-shape-xl);
   background: var(--bg-modal);
   border: 1px solid var(--color-card-border);
   box-shadow: var(--shadow-popover);

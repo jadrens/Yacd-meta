@@ -1,23 +1,33 @@
 .iconWrapper {
-  --sz: 40px;
-
-  width: var(--sz);
-  height: var(--sz);
   display: flex;
   justify-content: center;
   align-items: center;
-
-  outline: none;
-  padding: 5px;
-  color: var(--color-text);
-}
-.iconWrapper:hover {
-  opacity: 0.6;
-}
-.iconWrapper:focus {
-  border-color: var(--color-focus-blue);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
+// 切换时图标转进来，替代原来的 framer-motion 动画
+.icon {
+  animation: themeIconIn 0.5s var(--md-motion-standard);
+}
+
+@keyframes themeIconIn {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    animation: none;
+  }
+}
+
+// M3 standard icon button，原生 <select> 盖在上面接点击
 .themeSwitchContainer {
   --sz: 40px;
 
@@ -27,25 +37,36 @@
   justify-content: center;
   width: var(--sz);
   height: var(--sz);
+  border-radius: var(--md-sys-shape-full);
+  transition: background-color 0.2s var(--md-motion-standard);
+
+  &:hover {
+    background: var(--color-hover-soft);
+  }
+
   select {
     cursor: pointer;
-    padding-left: var(--sz);
-    width: var(--sz);
-    height: var(--sz);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
     appearance: none;
-    outline: none;
-    border-radius: 100%;
-    border: 1px solid transparent;
-    background: var(--color-bg-sidebar);
-    &:focus {
-      border-color: var(--color-focus-blue);
-    }
+    border: none;
+    border-radius: inherit;
     option {
       // this has effect in Firefox
       // Chrome and Safari use the native menu
-      background: var(--color-bg-sidebar);
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
     }
   }
+
+  &:focus-within {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
   .iconWrapper {
     pointer-events: none;
     width: 100%;

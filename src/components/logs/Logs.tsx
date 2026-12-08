@@ -1,7 +1,7 @@
 import { useAtomValue, useSetAtom } from 'jotai';
 import * as React from 'react';
 
-import { ArrowDown } from '~/components/shared/FeatherIcons';
+import { ArrowDown, Search as SearchIcon, Subject } from '~/components/shared/FeatherIcons';
 import { t } from '~/misc/i18n';
 import { useFilteredLogs, useLogsPage } from '~/modules/logs/hooks';
 import { LOG_TYPES } from '~/modules/logs/utils';
@@ -68,6 +68,9 @@ export default function Logs({ dispatch, logLevel, apiConfig, logStreamingPaused
           <div className={s.scroll} ref={scrollRef} onScroll={onScroll}>
             {visibleLogs.length === 0 ? (
               <div className={s.empty}>
+                <span className={s.emptyIcon} aria-hidden>
+                  {logs.length === 0 ? <Subject size={40} /> : <SearchIcon size={40} />}
+                </span>
                 <span className={s.emptyTitle}>
                   {logs.length === 0 ? t('no_logs') : t('logs_no_match')}
                 </span>

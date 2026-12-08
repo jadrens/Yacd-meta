@@ -1,6 +1,14 @@
 import cx from 'clsx';
 import * as React from 'react';
-import { FileText, Globe, Link2, Settings } from 'react-feather';
+import {
+  MdArticle,
+  MdLink,
+  MdOutlineArticle,
+  MdOutlinePublic,
+  MdOutlineSettings,
+  MdPublic,
+  MdSettings,
+} from 'react-icons/md';
 import { Link, useLocation } from 'react-router-dom';
 
 import { BackendSwitcher } from '~/components/backend/BackendSwitcher';
@@ -27,11 +35,12 @@ type Props = {
   selectedIndex: number;
 };
 
+// M3：未选中用描边图标，选中换成实心
 const icons = {
-  globe: Globe,
-  file: FileText,
-  settings: Settings,
-  link: Link2,
+  globe: [MdOutlinePublic, MdPublic],
+  file: [MdOutlineArticle, MdArticle],
+  settings: [MdOutlineSettings, MdSettings],
+  link: [MdLink, MdLink],
 };
 
 const SideBarRow = React.memo(function SideBarRow({
@@ -40,11 +49,13 @@ const SideBarRow = React.memo(function SideBarRow({
   iconId,
   labelText,
 }: SideBarRowProps) {
-  const Comp = icons[iconId];
+  const Comp = icons[iconId][isActive ? 1 : 0];
   const className = cx(s.row, isActive ? s.rowActive : null);
   return (
-    <Link to={to} className={className}>
-      <Comp />
+    <Link to={to} className={className} aria-current={isActive ? 'page' : undefined}>
+      <span className={s.indicator}>
+        <Comp />
+      </span>
       <div className={s.label}>{labelText}</div>
     </Link>
   );
@@ -101,7 +112,7 @@ function SideBar(props: Props) {
         onSelect={(config) => props.dispatch(selectClashAPIConfig(config))}
         onManage={() => props.dispatch(openModal('apiConfig'))}
       />
-      <div className={s.rows}>
+      <nav className={s.rows}>
         {pages.map(({ to, iconId, labelText }) => (
           <SideBarRow
             key={to}
@@ -111,7 +122,7 @@ function SideBar(props: Props) {
             labelText={t(labelText)}
           />
         ))}
-      </div>
+      </nav>
       <div className={s.footer}>
         <ThemeSwitcher />
       </div>

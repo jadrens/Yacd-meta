@@ -1,5 +1,6 @@
 import * as React from 'react';
 
+import { Palette, Speed, TouchApp } from '~/components/shared/FeatherIcons';
 import { SegmentedControl } from '~/components/shared/SegmentedControl';
 import Switch from '~/components/shared/SwitchThemed';
 import { t } from '~/misc/i18n';
@@ -151,7 +152,10 @@ export default function Settings({ appConfig }: Props) {
 
   return (
     <div className={s.panel}>
-      <p className={s.sectionTitle}>{t('settings_latency')}</p>
+      <p className={s.sectionTitle}>
+        <Speed size={16} aria-hidden />
+        {t('settings_latency')}
+      </p>
 
       <StackedRow label={t('latency_test_url')}>
         <ClearableInput
@@ -191,7 +195,10 @@ export default function Settings({ appConfig }: Props) {
       </StackedRow>
 
       <hr className={s.divider} />
-      <p className={s.sectionTitle}>{t('settings_display')}</p>
+      <p className={s.sectionTitle}>
+        <Palette size={16} aria-hidden />
+        {t('settings_display')}
+      </p>
 
       <StackedRow label={t('sort_in_grp')}>
         <SegmentedControl
@@ -245,7 +252,10 @@ export default function Settings({ appConfig }: Props) {
       </Row>
 
       <hr className={s.divider} />
-      <p className={s.sectionTitle}>{t('settings_behavior')}</p>
+      <p className={s.sectionTitle}>
+        <TouchApp size={16} aria-hidden />
+        {t('settings_behavior')}
+      </p>
 
       <Row label={t('auto_close_conns')}>
         <Switch

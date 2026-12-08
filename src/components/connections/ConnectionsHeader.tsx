@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { Pause, Play, Sliders, X } from '~/components/shared/FeatherIcons';
+import { History, Link, Pause, Play, Sliders, X } from '~/components/shared/FeatherIcons';
 import {
   HeaderActions,
   HeaderButton,
@@ -64,12 +64,14 @@ export function ConnectionsHeader({
         <HeaderTab
           active={activeTab === 'active'}
           label={t('Active')}
+          icon={<Link size={16} />}
           count={activeCount}
           onClick={() => setActiveTab('active')}
         />
         <HeaderTab
           active={activeTab === 'closed'}
           label={t('Closed')}
+          icon={<History size={16} />}
           count={closedCount}
           onClick={() => setActiveTab('closed')}
         />

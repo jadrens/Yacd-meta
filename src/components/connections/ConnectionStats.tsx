@@ -1,6 +1,7 @@
 import cx from 'clsx';
 import * as React from 'react';
 
+import { ArrowDown, ArrowUp, Link, SwapVert } from '~/components/shared/FeatherIcons';
 import { t } from '~/misc/i18n';
 import prettyBytes from '~/misc/pretty-bytes';
 
@@ -26,8 +27,10 @@ function Stat({
   unit,
   hint,
   tone,
+  icon,
 }: {
   label: string;
+  icon: React.ReactNode;
   value: string;
   unit: string;
   hint?: string;
@@ -35,7 +38,12 @@ function Stat({
 }) {
   return (
     <div className={s.card}>
-      <span className={s.label}>{label}</span>
+      <span className={s.label}>
+        <span className={s.icon} aria-hidden>
+          {icon}
+        </span>
+        <span className={s.labelText}>{label}</span>
+      </span>
       <div className={s.valueRow}>
         <span
           className={cx(s.value, {
@@ -65,10 +73,28 @@ export function ConnectionStats({
 
   return (
     <div className={s.grid}>
-      <Stat label={t('Active Connections')} value={String(activeCount)} unit={t('conn_unit')} />
-      <Stat label={t('c_dl_speed')} value={dlValue} unit={`${dlUnit}/s`} tone="download" />
-      <Stat label={t('c_ul_speed')} value={ulValue} unit={`${ulUnit}/s`} tone="upload" />
       <Stat
+        icon={<Link size={14} />}
+        label={t('Active Connections')}
+        value={String(activeCount)}
+        unit={t('conn_unit')}
+      />
+      <Stat
+        icon={<ArrowDown size={14} />}
+        label={t('c_dl_speed')}
+        value={dlValue}
+        unit={`${dlUnit}/s`}
+        tone="download"
+      />
+      <Stat
+        icon={<ArrowUp size={14} />}
+        label={t('c_ul_speed')}
+        value={ulValue}
+        unit={`${ulUnit}/s`}
+        tone="upload"
+      />
+      <Stat
+        icon={<SwapVert size={14} />}
         label={t('total_traffic')}
         value={totalValue}
         unit={totalUnit}

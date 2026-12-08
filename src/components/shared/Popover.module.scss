@@ -6,16 +6,15 @@
 .panel {
   position: fixed;
   z-index: 30;
-  background: var(--color-card);
-  border: 1px solid var(--color-card-border);
-  border-radius: 14px;
+  background: var(--md-sys-color-surface-container);
+  border-radius: var(--md-sys-shape-lg);
   box-shadow: var(--shadow-popover);
   padding: 14px 16px;
   overflow-y: auto;
   // 预留滚动条宽度，否则纵向滚动条出现时会挤掉内容宽度、逼出一条横向滚动条
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
-  animation: popoverIn 0.14s ease-out;
+  animation: popoverIn 0.15s var(--md-motion-standard);
 }
 
 /* 首帧先渲染出来量宽高，定位算完之前不要让用户看到 */
@@ -28,7 +27,7 @@
 @keyframes popoverIn {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: scale(0.96);
   }
   to {
     opacity: 1;
