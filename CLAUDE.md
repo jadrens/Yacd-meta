@@ -158,6 +158,6 @@ there rather than hardcoding text in components.
 
 ### Supported URL query params (see README.md)
 
-The app reads `hostname`, `port`, `secret`, `theme`, `title` from the page URL on load
+The app reads `hostname`, `port`, `secret`, `theme`, `accent`, `title` from the page URL on load
 (`src/store/app.ts`'s `parseConfigQueryString`) to let a Clash backend embed/deep-link a
 pre-configured dashboard. Keep this working when touching `initialState`/`app.ts`.

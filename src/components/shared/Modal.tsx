@@ -55,6 +55,20 @@ function ModalBase({
     [onAfterOpen],
   );
 
+  // 没有 Dialog.Trigger 时 Radix 关闭后会把焦点丢到 body，这里自己记住打开前的焦点并还回去
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+  React.useLayoutEffect(() => {
+    if (isOpen) returnFocusRef.current = document.activeElement as HTMLElement | null;
+  }, [isOpen]);
+  const onCloseAutoFocus = React.useCallback((e: Event) => {
+    const el = returnFocusRef.current;
+    returnFocusRef.current = null;
+    if (el?.isConnected) {
+      e.preventDefault();
+      el.focus();
+    }
+  }, []);
+
   return (
     <Dialog.Root open={isOpen} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -62,6 +76,7 @@ function ModalBase({
         <Dialog.Content
           className={cx(s0.content, resolveClassName(className))}
           onOpenAutoFocus={onOpenAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
           onInteractOutside={(e) => {
             if (!shouldCloseOnOverlayClick) e.preventDefault();
           }}

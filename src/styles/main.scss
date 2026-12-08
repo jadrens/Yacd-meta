@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 @import '@fontsource/roboto/latin-400.css';
 @import '@fontsource/roboto/latin-500.css';
 @import '@fontsource/roboto/latin-700.css';
@@ -134,7 +136,7 @@ body {
   --color-card: var(--md-sys-color-surface-container);
   --color-card-border: #2d2f31;
   --color-track: var(--md-sys-color-surface-container-high);
-  --color-node-active-bg: rgba(168, 199, 250, 0.14);
+  --color-node-active-bg: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
   --color-success: #6dd58c;
   --color-success-soft-bg: rgba(109, 213, 140, 0.16);
   --color-danger: var(--md-sys-color-error);
@@ -206,6 +208,8 @@ body {
     0 1px 3px rgba(var(--md-sys-color-shadow), 0.3),
     0 4px 8px 3px rgba(var(--md-sys-color-shadow), 0.15);
   --md-motion-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-motion-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-motion-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
 
   --color-background: var(--md-sys-color-surface-container);
   --color-focus-blue: var(--md-sys-color-primary);
@@ -264,6 +268,154 @@ body {
 :root[data-theme='light'] {
   @include light;
   color-scheme: light;
+}
+
+// AMOLED：深色配色，表面全部压到纯黑
+@mixin black {
+  --md-sys-color-surface: #000;
+  --md-sys-color-surface-container-lowest: #000;
+  --md-sys-color-surface-container-low: #000;
+  --md-sys-color-surface-container: #000;
+  --md-sys-color-surface-container-high: #141414;
+  --md-sys-color-surface-container-highest: #1f1f1f;
+  --color-card: #0b0b0b;
+  --color-card-border: #1f1f1f;
+}
+
+:root[data-theme='black'] {
+  @include dark;
+  @include black;
+  color-scheme: dark;
+}
+
+// 强调色：只替换 primary / secondary 这几个色调角色，默认蓝色就是上面 light / dark 里的值
+$accents: (
+  purple: (
+    light: (
+      primary: #6750a4,
+      on-primary: #fff,
+      primary-container: #eaddff,
+      on-primary-container: #21005d,
+      secondary-container: #e8def8,
+      on-secondary-container: #1d192b,
+    ),
+    dark: (
+      primary: #d0bcff,
+      on-primary: #381e72,
+      primary-container: #4f378b,
+      on-primary-container: #eaddff,
+      secondary-container: #4a4458,
+      on-secondary-container: #e8def8,
+    ),
+  ),
+  green: (
+    light: (
+      primary: #146c2e,
+      on-primary: #fff,
+      primary-container: #b7f1b9,
+      on-primary-container: #002107,
+      secondary-container: #cfe9d0,
+      on-secondary-container: #0b1f0f,
+    ),
+    dark: (
+      primary: #80da88,
+      on-primary: #00390f,
+      primary-container: #00531a,
+      on-primary-container: #9cf6a1,
+      secondary-container: #364b38,
+      on-secondary-container: #d2e8d2,
+    ),
+  ),
+  teal: (
+    light: (
+      primary: #006a6a,
+      on-primary: #fff,
+      primary-container: #6ff7f6,
+      on-primary-container: #002020,
+      secondary-container: #cce8e7,
+      on-secondary-container: #051f1f,
+    ),
+    dark: (
+      primary: #4cdada,
+      on-primary: #003737,
+      primary-container: #004f4f,
+      on-primary-container: #6ff7f6,
+      secondary-container: #324b4b,
+      on-secondary-container: #cce8e7,
+    ),
+  ),
+  orange: (
+    light: (
+      primary: #8b5000,
+      on-primary: #fff,
+      primary-container: #ffdcbe,
+      on-primary-container: #2c1600,
+      secondary-container: #f2dfd1,
+      on-secondary-container: #261a10,
+    ),
+    dark: (
+      primary: #ffb870,
+      on-primary: #4a2800,
+      primary-container: #693c00,
+      on-primary-container: #ffdcbe,
+      secondary-container: #563e2b,
+      on-secondary-container: #f8dec9,
+    ),
+  ),
+  pink: (
+    light: (
+      primary: #984061,
+      on-primary: #fff,
+      primary-container: #ffd9e2,
+      on-primary-container: #3e001d,
+      secondary-container: #f2dde2,
+      on-secondary-container: #25181d,
+    ),
+    dark: (
+      primary: #ffb0c8,
+      on-primary: #5e1133,
+      primary-container: #7b2949,
+      on-primary-container: #ffd9e2,
+      secondary-container: #5a3f47,
+      on-secondary-container: #ffd9e2,
+    ),
+  ),
+);
+
+@mixin accent($roles) {
+  @each $role, $value in $roles {
+    --md-sys-color-#{$role}: #{$value};
+  }
+}
+
+@each $name, $modes in $accents {
+  :root[data-accent='#{$name}'][data-theme='light'] {
+    @include accent(map.get($modes, light));
+  }
+
+  :root[data-accent='#{$name}'][data-theme='dark'],
+  :root[data-accent='#{$name}'][data-theme='black'] {
+    @include accent(map.get($modes, dark));
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root[data-accent='#{$name}'][data-theme='auto'] {
+      @include accent(map.get($modes, light));
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-accent='#{$name}'][data-theme='auto'] {
+      @include accent(map.get($modes, dark));
+    }
+  }
+}
+
+// 换主题 / 强调色时整页交叉淡化（见 store/app.ts 的 withViewTransition）
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: var(--md-motion-standard);
 }
 
 .flexCenter {

@@ -12,6 +12,7 @@ export const getClashAPIConfig = (s: State) => {
 export const getSelectedClashAPIConfigIndex = (s: State) => s.app.selectedClashAPIConfigIndex;
 export const getClashAPIConfigs = (s: State) => s.app.clashAPIConfigs;
 export const getTheme = (s: State) => s.app.theme;
+export const getAccent = (s: State) => s.app.accent;
 export const getLatencyTestUrl = (s: State) => s.app.latencyTestUrl;
 export const getLatencyTestTimeout = (s: State) => s.app.latencyTestTimeout;
 export const getLatencyTestExpectedStatus = (s: State) => s.app.latencyTestExpectedStatus;
@@ -139,16 +140,40 @@ export function updateClashAPIConfig(prev: ClashAPIConfig, next: ClashAPIConfig)
 }
 
 const rootEl = document.documentElement;
-type ThemeType = 'dark' | 'light' | 'auto';
+export const THEMES = ['auto', 'light', 'dark', 'black'] as const;
+export type ThemeType = (typeof THEMES)[number];
 
-function setTheme(theme: ThemeType = 'light') {
-  if (theme === 'auto') {
-    rootEl.setAttribute('data-theme', 'auto');
-  } else if (theme === 'dark') {
-    rootEl.setAttribute('data-theme', 'dark');
-  } else {
-    rootEl.setAttribute('data-theme', 'light');
+// color 是色板上显示的种子色（浅色主题的 primary）
+export const ACCENTS = [
+  { name: 'blue', color: '#0b57d0' },
+  { name: 'purple', color: '#6750a4' },
+  { name: 'green', color: '#146c2e' },
+  { name: 'teal', color: '#006a6a' },
+  { name: 'orange', color: '#8b5000' },
+  { name: 'pink', color: '#984061' },
+] as const;
+
+const isTheme = (v: string): v is ThemeType => (THEMES as readonly string[]).includes(v);
+const isAccent = (v: string) => ACCENTS.some((a) => a.name === v);
+
+function setTheme(theme: string) {
+  rootEl.setAttribute('data-theme', isTheme(theme) ? theme : 'light');
+}
+
+function setAccent(accent: string) {
+  rootEl.setAttribute('data-accent', isAccent(accent) ? accent : 'blue');
+}
+
+/** 换配色时整页交叉淡化；浏览器不支持或用户要求减弱动效时直接切 */
+function withViewTransition(update: () => void) {
+  if (
+    typeof document.startViewTransition !== 'function' ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    update();
+    return;
   }
+  document.startViewTransition(update);
 }
 
 export function switchTheme(nextTheme = 'auto') {
@@ -156,9 +181,22 @@ export function switchTheme(nextTheme = 'auto') {
     const currentTheme = getTheme(getState());
     if (currentTheme === nextTheme) return;
     // side effect
-    setTheme(nextTheme as ThemeType);
+    withViewTransition(() => setTheme(nextTheme));
     dispatch('storeSwitchTheme', (s) => {
       s.app.theme = nextTheme;
+    });
+    // side effect
+    saveState(getState().app);
+  };
+}
+
+export function switchAccent(nextAccent = 'blue') {
+  return (dispatch: DispatchFn, getState: GetStateFn) => {
+    if (getAccent(getState()) === nextAccent) return;
+    // side effect
+    withViewTransition(() => setAccent(nextAccent));
+    dispatch('storeSwitchAccent', (s) => {
+      s.app.accent = nextAccent;
     });
     // side effect
     saveState(getState().app);
@@ -213,6 +251,7 @@ const defaultState: StateApp = {
   latencyTestExpectedStatus: '',
   providerHealthcheckTimeout: PROVIDER_HEALTHCHECK_TIMEOUT,
   theme: 'auto',
+  accent: 'blue',
 
   // type { [string]: boolean }
   collapsibleIsOpen: {},
@@ -314,13 +353,17 @@ export function initialState() {
     applyBackendQueryString(s, query, !persisted);
   }
 
-  if (query.theme === 'dark' || query.theme === 'light') {
+  if (query.theme && isTheme(query.theme)) {
     s.theme = query.theme;
+  }
+  if (query.accent && isAccent(query.accent)) {
+    s.accent = query.accent;
   }
   if (query.title) {
     document.title = decodeURIComponent(query.title);
   }
   // set initial theme
-  setTheme(s.theme as ThemeType);
+  setTheme(s.theme);
+  setAccent(s.accent);
   return s;
 }

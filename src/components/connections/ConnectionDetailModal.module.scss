@@ -5,7 +5,7 @@
   inset: 0;
   z-index: 20;
   background: rgba(0, 0, 0, 0.32);
-  animation: overlayFade 0.18s ease;
+  animation: overlayFade 0.25s var(--md-motion-standard);
 }
 
 .panel {
@@ -23,7 +23,7 @@
   border: 1px solid var(--color-card-border);
   box-shadow: var(--shadow-popover);
   overflow: hidden;
-  animation: panelIn 0.18s ease;
+  animation: panelIn 0.35s var(--md-motion-emphasized-decelerate);
 }
 
 @keyframes overlayFade {
@@ -138,4 +138,33 @@
   color: var(--color-text);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+
+// 退出动画；面板的 animationend 触发真正的卸载（见 ConnectionDetailModal.tsx）
+.overlay.closing {
+  animation: overlayOut 0.15s var(--md-motion-emphasized-accelerate) forwards;
+}
+
+.panel.closing {
+  animation: panelOut 0.15s var(--md-motion-emphasized-accelerate) forwards;
+}
+
+@keyframes overlayOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes panelOut {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .panel {
+    animation: none;
+  }
 }

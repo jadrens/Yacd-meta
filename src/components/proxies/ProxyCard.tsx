@@ -1,10 +1,30 @@
 import cx from 'clsx';
 import * as React from 'react';
+import type { IconType } from 'react-icons';
+import { MdBalance, MdLink, MdOutlineShield, MdOutlineTouchApp, MdSpeed } from 'react-icons/md';
 
 import { ChevronDown, Zap } from '~/components/shared/FeatherIcons';
 import { t } from '~/misc/i18n';
 
 import s from './ProxyCard.module.scss';
+
+const GROUP_TYPE_ICONS: Record<string, IconType> = {
+  Selector: MdOutlineTouchApp,
+  URLTest: MdSpeed,
+  Fallback: MdOutlineShield,
+  LoadBalance: MdBalance,
+  Relay: MdLink,
+};
+
+function TypeBadge({ type }: { type: string }) {
+  const Icon = GROUP_TYPE_ICONS[type];
+  return (
+    <span className={s.typeBadge}>
+      {Icon ? <Icon size={12} aria-hidden /> : null}
+      {type}
+    </span>
+  );
+}
 
 const { useCallback } = React;
 
@@ -81,7 +101,7 @@ export function ProxyCardHeader({
       <span className={s.name} title={name}>
         {label ?? name}
       </span>
-      {type ? <span className={s.typeBadge}>{type}</span> : null}
+      {type ? <TypeBadge type={type} /> : null}
       {badges}
       <span className={s.headerSpacer} />
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events */}

@@ -1,28 +1,17 @@
 import * as React from 'react';
-import { MdBrightnessAuto, MdOutlineDarkMode, MdOutlineLightMode } from 'react-icons/md';
 
+import { THEME_ICONS } from '~/components/shared/ThemeIcons';
 import { Tooltip } from '~/components/shared/Tooltip';
 import { t } from '~/misc/i18n';
-import { getTheme, switchTheme } from '~/store/app';
+import { getTheme, switchTheme, THEMES } from '~/store/app';
 import { connect } from '~/store/StateProvider';
 import { DispatchFn, State } from '~/store/types';
 
 import s from './ThemeSwitcher.module.scss';
 
 export function ThemeSwitcherImpl({ theme, dispatch }: { theme: string; dispatch: DispatchFn }) {
-  const themeIcon = React.useMemo(() => {
-    switch (theme) {
-      case 'dark':
-        return <MdOutlineDarkMode key="dark" size={24} className={s.icon} />;
-      case 'auto':
-        return <MdBrightnessAuto key="auto" size={24} className={s.icon} />;
-      case 'light':
-        return <MdOutlineLightMode key="light" size={24} className={s.icon} />;
-      default:
-        console.assert(false, 'Unknown theme');
-        return <MdOutlineDarkMode key="dark" size={24} className={s.icon} />;
-    }
-  }, [theme]);
+  const Icon = THEME_ICONS[theme] ?? THEME_ICONS.dark;
+  const themeIcon = <Icon key={theme} size={24} className={s.icon} />;
 
   const onChange = React.useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => dispatch(switchTheme(e.target.value)),
@@ -34,9 +23,11 @@ export function ThemeSwitcherImpl({ theme, dispatch }: { theme: string; dispatch
       <div className={s.themeSwitchContainer}>
         <span className={s.iconWrapper}>{themeIcon}</span>
         <select onChange={onChange} value={theme} aria-label={t('switch_theme')}>
-          <option value="auto">Auto</option>
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
+          {THEMES.map((name) => (
+            <option key={name} value={name}>
+              {t(`theme_${name}`)}
+            </option>
+          ))}
         </select>
       </div>
     </Tooltip>

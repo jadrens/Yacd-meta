@@ -12,6 +12,8 @@ export type StateApp = {
   // client-side timeout (ms) for a proxy-provider health check; see PROVIDER_HEALTHCHECK_TIMEOUT
   providerHealthcheckTimeout: number;
   theme: string;
+  // 强调色名，见 store/app.ts 的 ACCENTS
+  accent: string;
 
   collapsibleIsOpen: Record<string, boolean>;
   proxySortBy: string;

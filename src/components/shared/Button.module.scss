@@ -32,6 +32,33 @@
     background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
   }
 
+  // 纯 CSS 涟漪：按下时圆形色块瞬间收缩到中心，松开后向外扩散并淡出
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(circle, currentColor 10%, transparent 10.01%) center / 1000% 1000%
+      no-repeat;
+    opacity: 0;
+    transition:
+      background-size 0.5s var(--md-motion-standard),
+      opacity 0.8s var(--md-motion-standard);
+  }
+
+  &:active:not(:disabled)::after {
+    background-size: 0% 0%;
+    opacity: 0.2;
+    transition: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+
   font-size: 0.8125rem;
   min-height: 32px;
   padding: 4px 14px;

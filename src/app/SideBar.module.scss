@@ -174,3 +174,19 @@
     display: none;
   }
 }
+
+// 底部导航选中指示器：M3 的药丸从中间横向展开
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .rowActive .indicator {
+    animation: indicator-in 0.35s var(--md-motion-emphasized-decelerate);
+  }
+}
+
+@keyframes indicator-in {
+  from {
+    clip-path: inset(0 40% round 9999px);
+  }
+  to {
+    clip-path: inset(0 0 round 9999px);
+  }
+}

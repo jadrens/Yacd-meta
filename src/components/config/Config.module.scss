@@ -182,3 +182,115 @@
   margin-bottom: 24px;
   box-shadow: var(--shadow-card);
 }
+
+// 标签前的小图标：保持块级布局，图标贴着文字基线
+.label svg {
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+
+.segLabel,
+.toggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toggleLabel svg {
+  color: var(--color-icon);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-full);
+  background: var(--swatch);
+  color: #fff;
+  cursor: pointer;
+  outline-offset: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition:
+    border-radius 0.3s var(--md-motion-emphasized-decelerate),
+    scale 0.2s var(--md-motion-standard),
+    box-shadow 0.2s var(--md-motion-standard);
+
+  &:hover {
+    scale: 1.08;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+  }
+}
+
+// 选中项：圆变成圆角方形，外加一圈描边，对勾弹出来
+.swatchSelected {
+  border-radius: var(--md-sys-shape-md);
+  box-shadow:
+    0 0 0 2px var(--color-card),
+    0 0 0 4px var(--swatch);
+}
+
+.swatchCheck {
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.2s var(--md-motion-standard),
+    scale 0.3s var(--md-motion-emphasized-decelerate);
+
+  .swatchSelected & {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch,
+  .swatchCheck {
+    transition: none;
+  }
+
+  .swatch:hover {
+    scale: none;
+  }
+}
+
+// 分段按钮带图标后比一格网格宽：这一行按内容宽度排，放不下再换行
+.sectionWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  align-items: flex-start;
+
+  > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+// 手机上五档的日志级别连一个图标都放不下（大字号时更明显），窄屏只留文字
+@media (max-width: 480px) {
+  .segLabel > svg {
+    display: none;
+  }
+}
+
+// 大字号时五档还差几个像素：窄屏收一点段内边距
+@media (max-width: 480px) {
+  .segmentFit > button {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
