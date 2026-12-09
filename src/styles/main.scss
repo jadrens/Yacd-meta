@@ -134,7 +134,7 @@ body {
   --md-sys-color-shadow: 0, 0, 0;
 
   --color-card: var(--md-sys-color-surface-container);
-  --color-card-border: #2d2f31;
+  --color-card-border: #3c4043;
   --color-track: var(--md-sys-color-surface-container-high);
   --color-node-active-bg: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
   --color-success: #6dd58c;
@@ -147,6 +147,14 @@ body {
   --color-udp-fg: #d6baff;
 
   @include roles;
+
+  // 深色下靠明度分层：页面比卡片暗一级，卡片里的节点卡再亮一级，否则三层同色、只剩一圈细边
+  --color-background: var(--md-sys-color-surface);
+  --color-bg-sidebar: var(--md-sys-color-surface);
+  --color-card-nested: var(--md-sys-color-surface-container-high);
+  --color-card-nested-border: var(--md-sys-color-outline-variant);
+  // 节点卡上的 UDP / 类型角标要比节点卡再亮一级
+  --color-badge-bg: var(--md-sys-color-surface-container-highest);
 }
 
 @mixin light {
@@ -233,6 +241,8 @@ body {
   --shadow-segment: none;
   --border-radius: var(--md-sys-shape-xl);
 
+  --color-card-nested: var(--color-card);
+  --color-card-nested-border: var(--color-card-border);
   --color-badge-bg: var(--md-sys-color-surface-container-high);
   --color-badge-fg: var(--md-sys-color-on-surface-variant);
   --color-accent-soft-bg: var(--md-sys-color-secondary-container);
@@ -279,7 +289,10 @@ body {
   --md-sys-color-surface-container-high: #141414;
   --md-sys-color-surface-container-highest: #1f1f1f;
   --color-card: #0b0b0b;
-  --color-card-border: #1f1f1f;
+  --color-card-border: #2a2a2a;
+  --color-card-nested: #161616;
+  --color-card-nested-border: #333;
+  --color-badge-bg: #262626;
 }
 
 :root[data-theme='black'] {
