@@ -1,23 +1,14 @@
 import cx from 'clsx';
 import * as React from 'react';
-import type { IconType } from 'react-icons';
-import { MdBalance, MdLink, MdOutlineShield, MdOutlineTouchApp, MdSpeed } from 'react-icons/md';
 
 import { ChevronDown, Zap } from '~/components/shared/FeatherIcons';
+import { PROXY_TYPE_ICONS } from '~/components/shared/ProxyTypeIcons';
 import { t } from '~/misc/i18n';
 
 import s from './ProxyCard.module.scss';
 
-const GROUP_TYPE_ICONS: Record<string, IconType> = {
-  Selector: MdOutlineTouchApp,
-  URLTest: MdSpeed,
-  Fallback: MdOutlineShield,
-  LoadBalance: MdBalance,
-  Relay: MdLink,
-};
-
 function TypeBadge({ type }: { type: string }) {
-  const Icon = GROUP_TYPE_ICONS[type];
+  const Icon = PROXY_TYPE_ICONS[type];
   return (
     <span className={s.typeBadge}>
       {Icon ? <Icon size={12} aria-hidden /> : null}

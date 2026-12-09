@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       '~': path.resolve(import.meta.dirname, './src'),
+      // country-flag-icons 的 exports 没导出原始 SVG 文件，这里直接指到目录，组图标按 URL 引用国旗
+      'flag-svg': path.resolve(import.meta.dirname, './node_modules/country-flag-icons/3x2'),
     },
   },
   publicDir: 'assets',

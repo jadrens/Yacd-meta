@@ -7,7 +7,7 @@ import { t } from '~/misc/i18n';
 import { getProxyLatency } from '~/modules/proxies/utils';
 import { DelayMapping, ProxiesMapping, ProxyItem } from '~/store/types';
 
-import { formatProxyType, Proxy, useLongPress } from './Proxy';
+import { Proxy, ProxyNameIcon, ProxyTypeLabel, useLongPress } from './Proxy';
 import s0 from './Proxy.module.scss';
 import { getLatencyColor } from './ProxyCard';
 import { ProxyLatency } from './ProxyLatency';
@@ -105,8 +105,11 @@ export const ProxyMenu = memo(function ProxyMenu({
       title={t('relay_menu_tip', { n: variants.length })}
     >
       <div className={s0.topRow}>
-        <span className={s0.proxyName} title={nowMember ?? name}>
-          {name}
+        <span className={s0.nameWrap}>
+          <ProxyNameIcon name={name} proxy={base} />
+          <span className={s0.proxyName} title={nowMember ?? name}>
+            {name}
+          </span>
         </span>
         {nowSuffix ? (
           <span className={s0.menuPick} title={nowMember}>
@@ -121,7 +124,7 @@ export const ProxyMenu = memo(function ProxyMenu({
       </div>
       <div className={s0.bottomRow}>
         <span className={s0.proxyType}>
-          {nowDialer ? `→ ${nowDialer}` : formatProxyType(base.type)}
+          {nowDialer ? `→ ${nowDialer}` : <ProxyTypeLabel type={base.type} />}
         </span>
         {nowMember ? (
           <ProxyLatency

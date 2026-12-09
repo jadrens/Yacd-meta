@@ -1,0 +1,45 @@
+import type { IconType } from 'react-icons';
+import {
+  LuArrowRight,
+  LuBan,
+  LuCornerDownRight,
+  LuLock,
+  LuPlug,
+  LuRocket,
+  LuServer,
+  LuShield,
+  LuShieldCheck,
+  LuTerminal,
+  LuZap,
+} from 'react-icons/lu';
+import { MdBalance, MdLink, MdOutlineShield, MdOutlineTouchApp, MdSpeed } from 'react-icons/md';
+
+// mihomo GET /proxies 里的 type，组类型和协议类型共用一张表
+export const PROXY_TYPE_ICONS: Record<string, IconType> = {
+  Selector: MdOutlineTouchApp,
+  URLTest: MdSpeed,
+  Fallback: MdOutlineShield,
+  LoadBalance: MdBalance,
+  Relay: MdLink,
+  Direct: LuArrowRight,
+  Reject: LuBan,
+  RejectDrop: LuBan,
+  Pass: LuCornerDownRight,
+  Compatible: LuCornerDownRight,
+  Dns: LuServer,
+  Shadowsocks: LuLock,
+  ShadowsocksR: LuLock,
+  Snell: LuLock,
+  AnyTLS: LuLock,
+  Mieru: LuLock,
+  Vmess: LuZap,
+  Vless: LuZap,
+  Trojan: LuShield,
+  Hysteria: LuRocket,
+  Hysteria2: LuRocket,
+  Tuic: LuRocket,
+  WireGuard: LuShieldCheck,
+  Socks5: LuPlug,
+  Http: LuPlug,
+  Ssh: LuTerminal,
+};

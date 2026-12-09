@@ -79,6 +79,8 @@ export type ProxyItem = {
   all?: string[];
   now?: string;
   hidden?: boolean;
+  // proxy-groups[].icon，图片 URL，没配时 mihomo 返回空串
+  icon?: string;
   // mihomo 给每个出站都带这个字段，没配 dialer-proxy 时是空串
   'dialer-proxy'?: string;
   // group-only fields (Selector/URLTest/Fallback/LoadBalance) from GET /proxies
