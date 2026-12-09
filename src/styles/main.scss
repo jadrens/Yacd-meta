@@ -133,9 +133,8 @@ body {
   --md-sys-color-scrim: #000;
   --md-sys-color-shadow: 0, 0, 0;
 
-  --color-card: var(--md-sys-color-surface-container);
-  --color-card-border: #2d2f31;
-  --color-track: var(--md-sys-color-surface-container-high);
+  --color-card: var(--md-sys-color-surface-container-high);
+  --color-card-border: #4a4e51;
   --color-node-active-bg: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
   --color-success: #6dd58c;
   --color-success-soft-bg: rgba(109, 213, 140, 0.16);
@@ -147,6 +146,17 @@ body {
   --color-udp-fg: #d6baff;
 
   @include roles;
+
+  // 深色下靠明度分层：页面比卡片暗一级，卡片里的节点卡再亮一级，否则三层同色、只剩一圈细边
+  --color-background: #0f0f10;
+  --color-bg-sidebar: var(--color-background);
+  // 卡片里的输入框 / 轨道要比卡片再亮一级
+  --color-input-bg: var(--md-sys-color-surface-container-highest);
+  --color-track: var(--md-sys-color-surface-container-highest);
+  --color-card-nested: var(--md-sys-color-surface-container-highest);
+  --color-card-nested-border: #50545a;
+  // 节点卡上的 UDP / 类型角标要比节点卡再亮一级
+  --color-badge-bg: #3f4245;
 }
 
 @mixin light {
@@ -233,6 +243,8 @@ body {
   --shadow-segment: none;
   --border-radius: var(--md-sys-shape-xl);
 
+  --color-card-nested: var(--color-card);
+  --color-card-nested-border: var(--color-card-border);
   --color-badge-bg: var(--md-sys-color-surface-container-high);
   --color-badge-fg: var(--md-sys-color-on-surface-variant);
   --color-accent-soft-bg: var(--md-sys-color-secondary-container);
@@ -278,8 +290,12 @@ body {
   --md-sys-color-surface-container: #000;
   --md-sys-color-surface-container-high: #141414;
   --md-sys-color-surface-container-highest: #1f1f1f;
-  --color-card: #0b0b0b;
-  --color-card-border: #1f1f1f;
+  --color-background: #000;
+  --color-card: #121212;
+  --color-card-border: #333;
+  --color-card-nested: #1c1c1c;
+  --color-card-nested-border: #3a3a3a;
+  --color-badge-bg: #2c2c2c;
 }
 
 :root[data-theme='black'] {
